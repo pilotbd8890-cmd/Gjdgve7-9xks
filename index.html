@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>آرشیو خاطرات | خاطراتی که برایمان می‌ماند</title>
+<meta name="description" content="آرشیو خصوصی دونفره برای ثبت و مرور خاطرات مشترک.">
+<meta name="theme-color" content="#5B2BE0">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fa_IR">
+<meta property="og:title" content="آرشیو خاطرات">
+<meta property="og:description" content="خاطراتی که برایمان می‌ماند">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+<main>
+  <section id="home-page" class="page active">
+    <p class="brand">آرشیو خاطرات</p>
+    <h1>خاطراتی که <span class="hl">برایمان</span> می‌ماند</h1>
+    <h2>آخرین خاطره</h2>
+    <div id="latest-memory"></div>
+    <div class="stats">
+      <div class="stat s1"><b id="memory-count">۰</b><span>خاطره</span></div>
+      <div class="stat s2"><b id="media-count">۰</b><span>عکس و ویدئو</span></div>
+      <div class="stat s3"><b id="days-count">۰</b><span>روز با هم</span></div>
+    </div>
+    <h2>تاریخ‌های ما</h2>
+    <div id="dates-card"></div>
+    <h2>علاقه‌مندی‌ها</h2>
+    <div id="favorites-grid" class="grid"></div>
+  </section>
+
+  <section id="archive-page" class="page">
+    <h2 class="big">آرشیو خاطرات</h2>
+    <label class="sr" for="memory-search">جست‌وجو</label>
+    <input id="memory-search" type="search" placeholder="جست‌وجو در خاطرات...">
+    <div id="timeline"></div>
+  </section>
+
+  <section id="add-page" class="page">
+    <h2 class="big">خاطرهٔ تازه</h2>
+    <form id="memory-form">
+      <label for="memory-title">عنوان</label>
+      <input id="memory-title" type="text" placeholder="مثلاً: اولین سفر ما" required>
+      <label for="memory-date">تاریخ</label>
+      <input id="memory-date" type="date" required>
+      <label for="memory-content">متن خاطره</label>
+      <textarea id="memory-content" rows="6" placeholder="چه اتفاقی افتاد؟" required></textarea>
+      <label for="media-upload">عکس، ویدئو یا صدا (به‌زودی)</label>
+      <input id="media-upload" type="file" accept="image/*,video/*,audio/*" multiple disabled>
+      <button class="btn" type="submit">ثبت خاطره</button>
+    </form>
+  </section>
+
+  <section id="favorites-page" class="page">
+    <h2 class="big">علاقه‌مندی‌ها</h2>
+    <div id="all-favorites"></div>
+  </section>
+
+  <section id="settings-page" class="page">
+    <h2 class="big">تنظیمات</h2>
+    <h2>تاریخ‌های ما</h2>
+    <label for="meet-date">تاریخ آشنایی</label>
+    <input id="meet-date" type="date">
+    <label for="anniv-date">تاریخ سالگرد</label>
+    <input id="anniv-date" type="date">
+    <button id="save-dates" class="btn" type="button">ذخیره تاریخ‌ها</button>
+    <h2>پشتیبان</h2>
+    <p>از خاطرات یک نسخهٔ پشتیبان بگیر و نگه دار.</p>
+    <button id="export-btn" class="btn" type="button">دانلود پشتیبان</button>
+  </section>
+</main>
+
+<nav class="nav" aria-label="ناوبری اصلی">
+  <button class="nav-item active" data-page="home-page" type="button">خانه</button>
+  <button class="nav-item" data-page="archive-page" type="button">آرشیو</button>
+  <button class="nav-item nav-add" data-page="add-page" type="button" aria-label="افزودن خاطره">+</button>
+  <button class="nav-item" data-page="favorites-page" type="button">علاقه‌مندی</button>
+  <button class="nav-item" data-page="settings-page" type="button">تنظیمات</button>
+</nav>
+<div id="toast" role="status"></div>
+<script src="script.js"></script>
+</body>
+</html>
