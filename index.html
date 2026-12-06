@@ -6,6 +6,12 @@
 <title>آرشیو خاطرات | خاطراتی که برایمان می‌ماند</title>
 <meta name="description" content="آرشیو خصوصی دونفره برای ثبت و مرور خاطرات مشترک.">
 <meta name="theme-color" content="#5B2BE0">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fa_IR">
 <meta property="og:title" content="آرشیو خاطرات">
@@ -13,8 +19,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="logged-out">
 <div id="bg" aria-hidden="true"></div>
+<section id="login-page">
+  <p class="brand">آرشیو خاطرات</p>
+  <h1>فقط برای <span class="hl">ما دو نفر</span></h1>
+  <form id="login-form">
+    <label for="login-email">ایمیل</label>
+    <input id="login-email" type="email" autocomplete="username" required>
+    <label for="login-password">رمز عبور</label>
+    <input id="login-password" type="password" autocomplete="current-password" required>
+    <button class="btn" type="submit">ورود</button>
+  </form>
+</section>
 <main>
   <section id="home-page" class="page active">
     <p class="brand">آرشیو خاطرات</p>
@@ -67,6 +84,9 @@
     <label for="anniv-date">تاریخ سالگرد</label>
     <input id="anniv-date" type="date">
     <button id="save-dates" class="btn" type="button">ذخیره تاریخ‌ها</button>
+    <h2>حساب</h2>
+    <p id="account-info"></p>
+    <button id="logout-btn" class="btn" type="button">خروج از حساب</button>
     <h2>پشتیبان</h2>
     <p>از خاطرات یک نسخهٔ پشتیبان بگیر و نگه دار.</p>
     <button id="export-btn" class="btn" type="button">دانلود پشتیبان</button>
@@ -81,6 +101,7 @@
   <button class="nav-item" data-page="settings-page" type="button">تنظیمات</button>
 </nav>
 <div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

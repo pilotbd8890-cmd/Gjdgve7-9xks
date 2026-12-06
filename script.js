@@ -28,28 +28,40 @@ document.querySelectorAll(".nav-item").forEach((btn) => {
   });
 });
 
-/* ===== MEMORY STORAGE ===== */
-const STORAGE_KEY = "our_memories";
+/* ===== MEMORY STORAGE (Supabase) ===== */
+const SUPABASE_URL = "https://cubrsmczlypcaxfttiku.supabase.co";
+const SUPABASE_KEY = "sb_publishable_tJi1Uzh-ymYWVaZlxHK4Fw__6oaMoF3";
+const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+let memCache = [];
+let currentUser = null;
 function getMemories() {
-  try {
-    const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    return Array.isArray(data) ? data : [];
-  } catch (error) {
-    console.error("Memory loading error:", error);
-    return [];
+  return memCache;
+}
+function fromRow(r) {
+  return {
+    id: r.id,
+    title: r.title,
+    content: r.content || "",
+    date: String(r.memory_date).slice(0, 10),
+    createdAt: r.created_at,
+    favorite: !!r.favorite
+  };
+}
+async function loadMemories() {
+  const { data, error } = await sb.from("memories").select("*");
+  if (error) {
+    showToast("خواندن خاطره‌ها ناموفق بود: " + error.message, 6000);
+    return;
   }
-}
-function saveMemories(memories) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(memories));
-}
-function makeId() {
-  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
-  return "m" + Date.now() + Math.random().toString(16).slice(2);
+  memCache = data.map(fromRow);
 }
 
 /* ===== MEMORY FORM ===== */
+function todayValue() {
+  return new Date().toISOString().slice(0, 10);
+}
 const memoryForm = document.getElementById("memory-form");
-memoryForm.addEventListener("submit", function (event) {
+memoryForm.addEventListener("submit", async function (event) {
   event.preventDefault();
   const title = document.getElementById("memory-title").value.trim();
   const date = document.getElementById("memory-date").value;
@@ -58,30 +70,25 @@ memoryForm.addEventListener("submit", function (event) {
     showToast("عنوان، تاریخ و متن را پر کن");
     return;
   }
-  const memories = getMemories();
-  memories.push({
-    id: makeId(),
-    title: title,
-    date: date,
-    content: content,
-    createdAt: new Date().toISOString(),
-    favorite: false
-  });
-  try {
-    saveMemories(memories);
-  } catch (error) {
-    showToast("ذخیره نشد: " + error.message, 6000);
+  const btn = memoryForm.querySelector("button[type=submit]");
+  btn.disabled = true;
+  const { data, error } = await sb
+    .from("memories")
+    .insert({ title: title, content: content, memory_date: date, created_by: currentUser.id })
+    .select()
+    .single();
+  btn.disabled = false;
+  if (error) {
+    showToast("ثبت نشد: " + error.message, 6000);
     return;
   }
+  memCache.push(fromRow(data));
   memoryForm.reset();
   document.getElementById("memory-date").value = todayValue();
   renderAll();
   showPage("home-page");
   showToast("خاطره‌مون ثبت شد ♡");
 });
-function todayValue() {
-  return new Date().toISOString().slice(0, 10);
-}
 
 /* ===== MEMORY RENDERING ===== */
 function h(tag, cls, text) {
@@ -107,7 +114,12 @@ function makeCard(m, withActions) {
     fav.addEventListener("click", () => toggleFavorite(m.id));
     const del = h("button", "icon-btn", "حذف");
     del.type = "button";
-    del.addEventListener("click", () => deleteMemory(m.id));
+    del.addEventListener("click", () => {
+      if (del.dataset.sure) { deleteMemory(m.id); return; }
+      del.dataset.sure = "1";
+      del.textContent = "مطمئنی؟";
+      setTimeout(() => { del.dataset.sure = ""; del.textContent = "حذف"; }, 3000);
+    });
     row.append(fav, del);
     card.append(row);
   }
@@ -138,17 +150,24 @@ function renderFavorites() {
   fillList(document.getElementById("all-favorites"), favs, "با زدن ♡ روی هر خاطره، اینجا جمع می‌شود.", true);
   fillList(document.getElementById("favorites-grid"), favs.slice(0, 3), "هنوز علاقه‌مندی‌ای نداری.", false);
 }
-function toggleFavorite(id) {
-  const memories = getMemories();
-  const m = memories.find((x) => x.id === id);
+async function toggleFavorite(id) {
+  const m = memCache.find((x) => x.id === id);
   if (!m) return;
+  const { error } = await sb.from("memories").update({ favorite: !m.favorite }).eq("id", id);
+  if (error) {
+    showToast("تغییر نکرد: " + error.message, 5000);
+    return;
+  }
   m.favorite = !m.favorite;
-  saveMemories(memories);
   renderAll();
 }
-function deleteMemory(id) {
-  if (!confirm("این خاطره حذف شود؟")) return;
-  saveMemories(getMemories().filter((x) => x.id !== id));
+async function deleteMemory(id) {
+  const { error } = await sb.from("memories").delete().eq("id", id);
+  if (error) {
+    showToast("حذف نشد: " + error.message, 5000);
+    return;
+  }
+  memCache = memCache.filter((x) => x.id !== id);
   renderAll();
 }
 
@@ -279,8 +298,54 @@ document.getElementById("memory-date").value = todayValue();
 document.getElementById("meet-date").value = getDates().meet || "";
 document.getElementById("anniv-date").value = getDates().anniversary || "";
 createParticles();
-renderAll();
-showPage("home-page");
+/* ===== LOGIN ===== */
+function showLogin() {
+  document.body.classList.add("logged-out");
+}
+async function enterApp(user) {
+  currentUser = user;
+  document.getElementById("account-info").textContent = user.email;
+  await loadMemories();
+  document.body.classList.remove("logged-out");
+  renderAll();
+  showPage("home-page");
+}
+document.getElementById("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!sb) {
+    showToast("اتصال به سرور برقرار نشد. اینترنت را چک کن.", 6000);
+    return;
+  }
+  const btn = e.target.querySelector("button[type=submit]");
+  btn.disabled = true;
+  const { data, error } = await sb.auth.signInWithPassword({
+    email: document.getElementById("login-email").value.trim(),
+    password: document.getElementById("login-password").value
+  });
+  btn.disabled = false;
+  if (error) {
+    showToast("ورود ناموفق: ایمیل یا رمز اشتباه است", 5000);
+    return;
+  }
+  await enterApp(data.user);
+});
+document.getElementById("logout-btn").addEventListener("click", async () => {
+  await sb.auth.signOut();
+  memCache = [];
+  currentUser = null;
+  document.getElementById("login-password").value = "";
+  showLogin();
+});
+(async function boot() {
+  if (!sb) {
+    showLogin();
+    showToast("اتصال به سرور برقرار نشد. اینترنت را چک کن.", 6000);
+    return;
+  }
+  const { data } = await sb.auth.getSession();
+  if (data.session) await enterApp(data.session.user);
+  else showLogin();
+})();
 
 /* ===== PWA (نصب روی گوشی) ===== */
 if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {

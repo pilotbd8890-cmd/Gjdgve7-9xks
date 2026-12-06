@@ -58,3 +58,7 @@ input:focus,textarea:focus{outline:3px solid var(--yellow);outline-offset:2px}
 .date-block p{margin:6px 0 0;font-weight:700;font-size:14px}
 .d1{background:var(--yellow)}.d2{background:var(--pink)}
 .btn.small{min-height:44px;margin-top:12px;font-size:14px}
+
+#login-page{display:none;position:relative;z-index:1;max-width:480px;margin:0 auto;padding:max(48px,env(safe-area-inset-top)) 22px 40px}
+body.logged-out #login-page{display:block}
+body.logged-out main,body.logged-out .nav{display:none}
