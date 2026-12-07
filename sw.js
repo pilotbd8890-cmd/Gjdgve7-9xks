@@ -1,8 +1,8 @@
 // @ts-nocheck
-const CACHE = "memories-v10";
+const CACHE = "memories-v11";
 const FILES = ["./", "index.html", "style.css", "script.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" })))));
   self.skipWaiting();
 });
 self.addEventListener("activate", (e) => {

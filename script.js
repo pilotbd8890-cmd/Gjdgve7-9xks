@@ -686,4 +686,8 @@ document.getElementById("logout-btn").addEventListener("click", async () => {
 /* ===== PWA (نصب روی گوشی) ===== */
 if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
   navigator.serviceWorker.register("sw.js").catch(function () {});
+  var hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    if (hadController) location.reload();
+  });
 }
