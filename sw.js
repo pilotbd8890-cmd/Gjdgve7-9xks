@@ -1,5 +1,5 @@
 // @ts-nocheck
-const CACHE = "memories-v2";
+const CACHE = "memories-v10";
 const FILES = ["./", "index.html", "style.css", "script.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)));
@@ -9,16 +9,19 @@ self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))));
   self.clients.claim();
 });
-// اول اینترنت، اگر نبود نسخهٔ ذخیره‌شده؛ تا بعد از هر آپدیت، نسخهٔ جدید دیده شود
+// اول نسخهٔ ذخیره‌شده (باز شدن فوری)، و هم‌زمان نسخهٔ تازه از اینترنت برای دفعهٔ بعد
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(e.request)
-      .then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(e.request, copy));
-        return res;
-      })
-      .catch(() => caches.match(e.request))
+    caches.match(e.request).then((hit) => {
+      const net = fetch(e.request)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(e.request, copy));
+          return res;
+        })
+        .catch(() => hit);
+      return hit || net;
+    })
   );
 });

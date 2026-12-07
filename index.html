@@ -5,59 +5,89 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>آرشیو خاطرات | خاطراتی که برایمان می‌ماند</title>
 <meta name="description" content="آرشیو خصوصی دونفره برای ثبت و مرور خاطرات مشترک.">
-<meta name="theme-color" content="#5B2BE0">
+<meta name="theme-color" content="#141218">
 <meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fa_IR">
+<meta property="og:title" content="آرشیو خاطرات">
+<meta property="og:description" content="خاطراتی که برایمان می‌ماند">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta property="og:type" content="website">
-<meta property="og:locale" content="fa_IR">
-<meta property="og:title" content="آرشیو خاطرات">
-<meta property="og:description" content="خاطراتی که برایمان می‌ماند">
-<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&family=Outfit:wght@200;300&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script>try{var t=localStorage.getItem("theme")||"dark";var d=t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 </head>
 <body class="logged-out">
-<div id="bg" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M4 8h16v12H4zM3 4h18v4H3zM10 12h4"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.7A4.5 4.5 0 0 1 20 9c0 5.8-8 11-8 11z"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></symbol>
+</defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M4 8h16v12H4zM3 4h18v4H3zM10 12h4"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.7A4.5 4.5 0 0 1 20 9c0 5.8-8 11-8 11z"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+</defs></svg>
+<div id="loading" class="show" role="status" aria-label="در حال بارگذاری"><span class="dots"><i></i><i></i><i></i></span></div>
+<div id="sbar" aria-hidden="true"><i></i></div>
+
 <section id="login-page">
+  <div class="logo" aria-hidden="true"><svg><use href="#i-heart"/></svg></div>
   <p class="brand">آرشیو خاطرات</p>
   <h1>فقط برای <span class="hl">ما دو نفر</span></h1>
+  <p class="en" id="login-en">Just for the two of us</p>
   <form id="login-form">
-    <label for="login-email">ایمیل</label>
-    <input id="login-email" type="email" autocomplete="username" required>
-    <label for="login-password">رمز عبور</label>
-    <input id="login-password" type="password" autocomplete="current-password" required>
+    <div class="field neon"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><label class="sr" for="login-email">ایمیل</label><input id="login-email" type="email" placeholder="ایمیل" autocomplete="username" required></div>
+    <div class="field neon pw"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><label class="sr" for="login-password">رمز عبور</label><input id="login-password" type="password" placeholder="رمز عبور" autocomplete="current-password" required><button id="eye" class="eye" type="button" aria-label="نمایش رمز"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
+    <p id="login-msg" class="login-msg" role="alert" hidden></p>
     <button class="btn" type="submit">ورود</button>
   </form>
 </section>
+
 <main>
   <section id="home-page" class="page active">
-    <p class="brand">آرشیو خاطرات</p>
+    <header class="topbar">
+      <button id="profile-chip" class="chip-user" data-go="profile-page" type="button" aria-label="حساب من"><span id="avatar">؟</span><span id="user-name"></span></button>
+      <span id="today" class="today"></span>
+      <button id="menu-btn" class="menu-btn" type="button" aria-label="منو" aria-expanded="false" aria-controls="drawer"><i></i><i></i><i></i></button>
+    </header>
     <h1>خاطراتی که <span class="hl">برایمان</span> می‌ماند</h1>
-    <h2>آخرین خاطره</h2>
-    <div id="latest-memory"></div>
+    <div class="block"><p class="label">تازه‌ترین</p><div id="latest-memory"></div></div>
     <div class="stats">
-      <div class="stat s1"><b id="memory-count">۰</b><span>خاطره</span></div>
-      <div class="stat s2"><b id="media-count">۰</b><span>عکس و ویدئو</span></div>
-      <div class="stat s3"><b id="days-count">۰</b><span>روز با هم</span></div>
+      <div class="stat"><b id="memory-count">۰</b><span>خاطره</span></div>
+      <div class="stat"><b id="media-count">۰</b><span>نامه</span></div>
+      <div class="stat"><b id="days-count">۰</b><span>روز با هم</span></div>
     </div>
-    <h2>تاریخ‌های ما</h2>
-    <div id="dates-card"></div>
-    <h2>علاقه‌مندی‌ها</h2>
-    <div id="favorites-grid" class="grid"></div>
+    <div class="block"><p class="label">ما</p><div id="dates-card"></div></div>
+    <div class="block"><div class="head"><p class="label">علاقه‌مندی‌ها</p><button class="link" data-go="favorites-page" type="button">همه</button></div><div id="favorites-grid" class="rail"></div></div>
   </section>
 
   <section id="archive-page" class="page">
-    <h2 class="big">آرشیو خاطرات</h2>
+    <div class="pagehead"><h2>آرشیو</h2></div>
     <label class="sr" for="memory-search">جست‌وجو</label>
-    <input id="memory-search" type="search" placeholder="جست‌وجو در خاطرات...">
+    <input id="memory-search" type="search" placeholder="جست‌وجو در خاطرات و نامه‌ها...">
     <div id="timeline"></div>
   </section>
 
   <section id="add-page" class="page">
-    <h2 class="big">خاطرهٔ تازه</h2>
+    <div class="pagehead"><h2>خاطرهٔ تازه</h2></div>
     <form id="memory-form">
       <label for="memory-title">عنوان</label>
       <input id="memory-title" type="text" placeholder="مثلاً: اولین سفر ما" required>
@@ -72,34 +102,98 @@
   </section>
 
   <section id="favorites-page" class="page">
-    <h2 class="big">علاقه‌مندی‌ها</h2>
+    <div class="pagehead"><h2>علاقه‌مندی‌ها</h2></div>
     <div id="all-favorites"></div>
   </section>
 
-  <section id="settings-page" class="page">
-    <h2 class="big">تنظیمات</h2>
-    <h2>تاریخ‌های ما</h2>
-    <label for="meet-date">تاریخ آشنایی</label>
-    <input id="meet-date" type="date">
-    <label for="anniv-date">تاریخ سالگرد</label>
-    <input id="anniv-date" type="date">
-    <button id="save-dates" class="btn" type="button">ذخیره تاریخ‌ها</button>
-    <h2>حساب</h2>
-    <p id="account-info"></p>
-    <button id="logout-btn" class="btn" type="button">خروج از حساب</button>
-    <h2>پشتیبان</h2>
-    <p>از خاطرات یک نسخهٔ پشتیبان بگیر و نگه دار.</p>
-    <button id="export-btn" class="btn" type="button">دانلود پشتیبان</button>
+  <section id="letters-page" class="page">
+    <div class="pagehead"><h2>نامه‌ها</h2><button class="pill" data-go="write-letter-page" type="button"><svg class="ic"><use href="#i-pen"/></svg>نوشتن نامه</button></div>
+    <div id="letters-list"></div>
+  </section>
+
+  <section id="write-letter-page" class="page">
+    <div class="pagehead"><h2>نامهٔ تازه</h2><button class="ibtn" data-go="letters-page" type="button" aria-label="بازگشت"><svg class="ic"><use href="#i-back"/></svg></button></div>
+    <form id="letter-form">
+      <label for="letter-title">عنوان</label>
+      <input id="letter-title" type="text" placeholder="مثلاً: برای تو" required>
+      <label for="letter-content">متن نامه</label>
+      <textarea id="letter-content" rows="8" placeholder="هر چه در دل داری..." required></textarea>
+      <button class="btn" type="submit">ارسال نامه</button>
+    </form>
+  </section>
+
+  <section id="profile-page" class="page">
+    <div class="pagehead"><h2>پروفایل من</h2></div>
+    <div class="panel">
+      <div id="profile-view">
+        <div class="me"><span class="av lg">؟</span><div><b id="profile-name"></b><small id="account-info"></small></div></div>
+        <button id="edit-profile" class="btn ghost" type="button">ویرایش نام</button>
+      </div>
+      <div id="profile-edit" hidden>
+        <label for="first-name">نام</label>
+        <input id="first-name" type="text" autocomplete="given-name">
+        <label for="last-name">نام خانوادگی</label>
+        <input id="last-name" type="text" autocomplete="family-name">
+        <div class="btns"><button id="save-profile" class="btn" type="button">ذخیره</button><button id="cancel-profile" class="btn ghost" type="button">انصراف</button></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 class="ptitle">تاریخ‌های ما</h3>
+      <div id="dates-locked" hidden>
+        <div class="kv"><span>تاریخ آشنایی</span><b id="kv-meet"></b></div>
+        <div class="kv"><span>تاریخ سالگرد</span><b id="kv-anniv"></b></div>
+        <p class="hint"><svg class="ic"><use href="#i-lock"/></svg> برای هر دو نفرتان ثبت شده و تغییر نمی‌کند.</p>
+      </div>
+      <div id="dates-edit">
+        <label for="meet-date">تاریخ آشنایی</label>
+        <input id="meet-date" type="date">
+        <label for="anniv-date">تاریخ سالگرد</label>
+        <input id="anniv-date" type="date">
+        <button id="save-dates" class="btn" type="button">ثبت تاریخ‌ها</button>
+        <p class="hint">بعد از ثبت، قفل می‌شود و دیگر تغییر نمی‌کند.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="backup-page" class="page">
+    <div class="pagehead"><h2>پشتیبان‌گیری</h2></div>
+    <div class="panel">
+      <p class="hint" style="margin:0 0 4px">از همهٔ خاطره‌ها و نامه‌ها یک نسخهٔ پشتیبان بگیر و نگه دار.</p>
+      <button id="export-btn" class="btn" type="button">دانلود پشتیبان</button>
+    </div>
   </section>
 </main>
 
 <nav class="nav" aria-label="ناوبری اصلی">
-  <button class="nav-item active" data-page="home-page" type="button">خانه</button>
-  <button class="nav-item" data-page="archive-page" type="button">آرشیو</button>
-  <button class="nav-item nav-add" data-page="add-page" type="button" aria-label="افزودن خاطره">+</button>
-  <button class="nav-item" data-page="favorites-page" type="button">علاقه‌مندی</button>
-  <button class="nav-item" data-page="settings-page" type="button">تنظیمات</button>
+  <button class="nav-item active" data-page="home-page" type="button" aria-label="خانه"><svg aria-hidden="true"><use href="#i-home"/></svg><span>خانه</span></button>
+  <button class="nav-item" data-page="archive-page" type="button" aria-label="آرشیو"><svg aria-hidden="true"><use href="#i-box"/></svg><span>آرشیو</span></button>
+  <button class="nav-item" data-page="add-page" type="button" aria-label="خاطرهٔ جدید"><svg aria-hidden="true"><use href="#i-plus"/></svg><span>ثبت</span></button>
+  <button class="nav-item" data-page="letters-page" type="button" aria-label="نامه‌ها"><svg aria-hidden="true"><use href="#i-mail"/></svg><span>نامه‌ها</span></button>
+  <button class="nav-item" data-page="favorites-page" type="button" aria-label="علاقه‌مندی"><svg aria-hidden="true"><use href="#i-heart"/></svg><span>علاقه‌مندی</span></button>
 </nav>
+
+<div id="drawer" aria-hidden="true">
+  <div class="scrim"></div>
+  <aside class="sheet">
+    <div class="sheet-who"><span class="av">؟</span><div><b id="user-name2"></b><small id="account-info2"></small></div></div>
+    <button class="sheet-item" data-go="profile-page" type="button"><svg class="ic"><use href="#i-user"/></svg>پروفایل من</button>
+    <button class="sheet-item" data-go="backup-page" type="button"><svg class="ic"><use href="#i-save"/></svg>پشتیبان‌گیری</button>
+    <div class="sheet-item sheet-row"><span>ظاهر</span><div class="seg" id="theme-seg"><button data-t="dark" type="button">تیره</button><button data-t="light" type="button">روشن</button><button data-t="auto" type="button">خودکار</button></div></div>
+  <button id="logout-btn" class="sheet-item danger" type="button"><svg class="ic"><use href="#i-out"/></svg>خروج از حساب</button>
+  </aside>
+</div>
+
+<div id="greet" aria-live="polite"><span id="greet-av" class="av lg">؟</span><p>خوش آمدی</p><b id="greet-name"></b><i class="bar"><u></u></i></div>
+<div id="welcome" role="dialog" aria-label="پیام برای دیانا">
+  <div class="w-inner">
+    <p class="w-kicker">برای دیانا</p>
+    <p class="wl" style="--i:0">ببخشید که توی شرایط‌های سخت مراقبت نبودم و این باعث شد اذیت بشی. اینو بدون همیشه سعی می‌کنم بهتر بشم تا بتونم اتفاق‌های خوبی رو برات رقم بزنم.</p>
+    <p class="wl" style="--i:1">دو عاشق به هم دل می‌سپارن، ولیکن ما جونمون رو به هم سپردیم.</p>
+    <p class="wl" style="--i:2">بابت کم‌و کاستی معذرت می‌خوام.</p>
+    <p class="wl w-sign" style="--i:3">عاشقِ تو؛ بنیامین</p>
+    <button id="w-btn" class="btn" type="button">ورود به آرشیو ♡</button>
+  </div>
+</div>
 <div id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="script.js"></script>
