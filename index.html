@@ -36,6 +36,8 @@
 <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
 <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+<symbol id="i-film" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4"/></symbol>
 </defs></svg>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
@@ -76,6 +78,7 @@
       <div class="stat"><b id="days-count">۰</b><span>روز با هم</span></div>
     </div>
     <div class="block"><p class="label">ما</p><div id="dates-card"></div></div>
+    <div class="block"><p class="label">فیلم‌ها</p><button class="mv-home" data-go="movies-page" type="button"><b id="mvh-text">پلی‌لیست فیلم‌های ما</b><i class="mvh-bar"><u id="mvh-fill"></u></i></button></div>
     <div class="block"><div class="head"><p class="label">علاقه‌مندی‌ها</p><button class="link" data-go="favorites-page" type="button">همه</button></div><div id="favorites-grid" class="rail"></div></div>
   </section>
 
@@ -97,6 +100,8 @@
       <textarea id="memory-content" rows="6" placeholder="چه اتفاقی افتاد؟" required></textarea>
       <label for="media-upload">عکس، ویدئو یا صدا (به‌زودی)</label>
       <input id="media-upload" type="file" accept="image/*,video/*,audio/*" multiple disabled>
+      <p class="label" style="margin-top:16px">رنگ هاله (اختیاری)</p>
+      <div class="swatches" id="mem-sw"></div>
       <button class="btn" type="submit">ثبت خاطره</button>
     </form>
   </section>
@@ -118,6 +123,8 @@
       <input id="letter-title" type="text" placeholder="مثلاً: برای تو" required>
       <label for="letter-content">متن نامه</label>
       <textarea id="letter-content" rows="8" placeholder="هر چه در دل داری..." required></textarea>
+      <p class="label" style="margin-top:16px">رنگ هاله (اختیاری)</p>
+      <div class="swatches" id="let-sw"></div>
       <button class="btn" type="submit">ارسال نامه</button>
     </form>
   </section>
@@ -153,6 +160,35 @@
         <p class="hint">بعد از ثبت، قفل می‌شود و دیگر تغییر نمی‌کند.</p>
       </div>
     </div>
+    <div class="panel"><h3 class="ptitle">پیشنهادهای رسیده</h3><div id="ideas-in"></div></div>
+  </section>
+
+  <section id="movies-page" class="page">
+    <div class="pagehead"><h2>پلی‌لیست فیلم‌ها</h2><button class="ibtn" data-go="home-page" type="button" aria-label="بازگشت"><svg class="ic"><use href="#i-back"/></svg></button></div>
+    <div class="mv-top">
+      <svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="r0" cx="32" cy="32" r="26"/><circle id="mv-ring" class="r1" cx="32" cy="32" r="26"/></svg>
+      <div><b id="mv-count">۰ از ۰</b><small>فیلم دیدیم</small></div>
+      <button id="mv-pick" class="pill" type="button">امشب چی ببینیم؟</button>
+    </div>
+    <form id="movie-form">
+      <label for="movie-title">فیلم تازه</label>
+      <input id="movie-title" type="text" placeholder="اسم فیلم" required>
+      <label for="movie-year">سال (اختیاری)</label>
+      <input id="movie-year" type="text" inputmode="numeric" placeholder="مثلاً ۲۰۱۴">
+      <button class="btn" type="submit">افزودن به لیست</button>
+    </form>
+    <div class="seg mv-tabs" id="mv-tabs"><button data-tab="todo" class="on" type="button">می‌خوایم ببینیم</button><button data-tab="seen" type="button">دیدیم</button></div>
+    <div id="mv-list"></div>
+  </section>
+
+  <section id="ideas-page" class="page">
+    <div class="pagehead"><h2>صندوق پیشنهادات</h2><button class="ibtn" data-go="home-page" type="button" aria-label="بازگشت"><svg class="ic"><use href="#i-back"/></svg></button></div>
+    <p class="hint" style="margin:0 0 8px">هر ایده‌ای که داری اینجا بنویس. توی پروفایلِ نفر مقابل نشون داده می‌شه.</p>
+    <form id="idea-form">
+      <label for="idea-text">ایده یا پیشنهاد</label>
+      <textarea id="idea-text" rows="6" placeholder="مثلاً: یه بخش برای..." required></textarea>
+      <button class="btn" type="submit">ارسال پیشنهاد</button>
+    </form>
   </section>
 
   <section id="backup-page" class="page">
@@ -178,12 +214,15 @@
     <div class="sheet-who"><span class="av">؟</span><div><b id="user-name2"></b><small id="account-info2"></small></div></div>
     <button class="sheet-item" data-go="profile-page" type="button"><svg class="ic"><use href="#i-user"/></svg>پروفایل من</button>
     <button class="sheet-item" data-go="backup-page" type="button"><svg class="ic"><use href="#i-save"/></svg>پشتیبان‌گیری</button>
+    <button class="sheet-item" data-go="ideas-page" type="button"><svg class="ic"><use href="#i-bulb"/></svg>صندوق پیشنهادات</button>
+    <button class="sheet-item" data-go="movies-page" type="button"><svg class="ic"><use href="#i-film"/></svg>پلی‌لیست فیلم‌ها</button>
     <div class="sheet-item sheet-row"><span>ظاهر</span><div class="seg" id="theme-seg"><button data-t="dark" type="button">تیره</button><button data-t="light" type="button">روشن</button><button data-t="auto" type="button">خودکار</button></div></div>
   <button id="logout-btn" class="sheet-item danger" type="button"><svg class="ic"><use href="#i-out"/></svg>خروج از حساب</button>
   </aside>
 </div>
 
 <div id="greet" aria-live="polite"><span id="greet-av" class="av lg">؟</span><p>خوش آمدی</p><b id="greet-name"></b><i class="bar"><u></u></i></div>
+<div id="pick" role="dialog" aria-label="انتخاب فیلم"><div class="pick-card"><p>امشب می‌بینیم...</p><b id="pick-name">؟</b><div class="btns"><button id="pick-ok" class="btn" type="button">همینو!</button><button id="pick-again" class="btn ghost" type="button">دوباره</button></div></div></div>
 <div id="welcome" role="dialog" aria-label="پیام برای دیانا">
   <div class="w-inner">
     <p class="w-kicker">برای دیانا</p>

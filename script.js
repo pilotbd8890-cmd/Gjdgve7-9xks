@@ -40,6 +40,8 @@ const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE
 let memCache = [];
 let currentUser = null;
 let datesRow = null;
+let ideasCache = [];
+let moviesCache = [];
 function getMemories() {
   return memCache;
 }
@@ -52,7 +54,8 @@ function fromRow(r) {
     createdAt: r.created_at,
     favorite: !!r.favorite,
     kind: r.kind || "memory",
-    by: r.created_by
+    by: r.created_by,
+    color: r.color || ""
   };
 }
 async function loadMemories() {
@@ -61,7 +64,9 @@ async function loadMemories() {
     showToast("خواندن خاطره‌ها ناموفق بود: " + error.message, 6000);
     return;
   }
-  memCache = data.filter((r) => r.kind !== "dates").map(fromRow);
+  ideasCache = data.filter((r) => r.kind === "idea").map(fromRow);
+  moviesCache = data.filter((r) => r.kind === "movie").map(fromRow).map(movieOf);
+  memCache = data.filter((r) => ["dates", "idea", "movie"].indexOf(r.kind) < 0).map(fromRow);
   datesRow = data.find((r) => r.kind === "dates") || null;
   try { datesCache = datesRow ? JSON.parse(datesRow.content) : null; } catch (e) { datesCache = null; }
 }
@@ -84,7 +89,7 @@ memoryForm.addEventListener("submit", async function (event) {
   btn.disabled = true;
   const { data, error } = await sb
     .from("memories")
-    .insert({ title: title, content: content, memory_date: date, created_by: currentUser.id })
+    .insert({ title: title, content: content, memory_date: date, created_by: currentUser.id, color: swColor("mem-sw") || null })
     .select()
     .single();
   btn.disabled = false;
@@ -94,6 +99,7 @@ memoryForm.addEventListener("submit", async function (event) {
   }
   memCache.push(fromRow(data));
   memoryForm.reset();
+  swReset("mem-sw");
   document.getElementById("memory-date").value = todayValue();
   renderAll();
   showPage("home-page");
@@ -116,6 +122,10 @@ function faNum(n) {
 function makeCard(m, withActions) {
   const card = h("article", "card");
   if (!withActions) card.classList.add("compact");
+  if (m.color) {
+    card.classList.add("has-halo");
+    card.style.setProperty("--halo", m.color);
+  }
   if (m.kind === "letter") card.append(h("span", "chip", "✉ نامه"), " ");
   card.append(h("span", "chip", faDate(m.date)), h("h3", "", m.title), h("p", "", m.content));
   if (withActions) {
@@ -214,6 +224,8 @@ function renderAll() {
   renderDates();
   renderDatesLock();
   renderLetters();
+  renderIdeas();
+  renderMovies();
 }
 
 /* ===== OUR DATES (تاریخ آشنایی و سالگرد) ===== */
@@ -416,6 +428,10 @@ document.getElementById("save-profile").addEventListener("click", async () => {
 function makeLetter(m) {
   const mine = m.by === (currentUser && currentUser.id);
   const c = h("article", "letter" + (mine ? " mine" : ""));
+  if (m.color) {
+    c.classList.add("has-halo");
+    c.style.setProperty("--halo", m.color);
+  }
   const head = h("button", "letter-head");
   head.type = "button";
   head.append(h("span", "chip", mine ? "نامهٔ تو" : "نامه برای تو"), h("h3", "", m.title), h("small", "", faDate(m.date)));
@@ -454,7 +470,7 @@ document.getElementById("letter-form").addEventListener("submit", async (e) => {
   }
   const { data, error } = await sb
     .from("memories")
-    .insert({ title: title, content: content, memory_date: todayValue(), created_by: currentUser.id, kind: "letter" })
+    .insert({ title: title, content: content, memory_date: todayValue(), created_by: currentUser.id, kind: "letter", color: swColor("let-sw") || null })
     .select()
     .single();
   if (error) {
@@ -463,6 +479,7 @@ document.getElementById("letter-form").addEventListener("submit", async (e) => {
   }
   memCache.push(fromRow(data));
   e.target.reset();
+  swReset("let-sw");
   renderAll();
   showToast("نامه فرستاده شد ✉");
   showPage("letters-page");
@@ -586,6 +603,218 @@ function renderDatesLock() {
   document.getElementById("kv-meet").textContent = dt.meet ? faDate(dt.meet) : "-";
   document.getElementById("kv-anniv").textContent = dt.anniversary ? faDate(dt.anniversary) : "-";
 }
+
+/* ===== PASTEL HALO (هالهٔ رنگ) ===== */
+const PASTELS = [["#F4B6CF", "صورتی"], ["#CDB8F0", "یاسی"], ["#B3D4F0", "آبی"], ["#B5E3CC", "نعنایی"], ["#F5E6A8", "کِرِم"], ["#F9C9A6", "هلویی"], ["#E6D3BF", "شنی"], ["#F4B8B0", "مرجانی"]];
+function swColor(id) {
+  return document.getElementById(id).dataset.value || "";
+}
+function swReset(id) {
+  const box = document.getElementById(id);
+  box.dataset.value = "";
+  box.querySelectorAll("button").forEach((b) => b.classList.remove("on"));
+}
+document.querySelectorAll(".swatches").forEach((box) => {
+  PASTELS.forEach(([c, n]) => {
+    const b = h("button", "sw");
+    b.type = "button";
+    b.style.background = c;
+    b.setAttribute("aria-label", n);
+    b.addEventListener("click", () => {
+      const was = box.dataset.value === c;
+      swReset(box.id);
+      if (!was) { box.dataset.value = c; b.classList.add("on"); }
+      buzz(8);
+    });
+    box.append(b);
+  });
+});
+
+/* ===== MOVIES (پلی‌لیست فیلم‌ها) ===== */
+let mvTab = "todo";
+let pickTimer;
+function movieOf(m) {
+  let x = {};
+  try { x = JSON.parse(m.content) || {}; } catch (e) {}
+  return { id: m.id, title: m.title, y: x.y || "", r: x.r || 0, w: x.w || "", seen: m.favorite, by: m.by };
+}
+async function saveMovie(m, patch, seen) {
+  const meta = { y: m.y, r: patch.r !== undefined ? patch.r : m.r, w: patch.w !== undefined ? patch.w : m.w };
+  const upd = { content: JSON.stringify(meta) };
+  if (seen !== undefined) upd.favorite = seen;
+  const { error } = await sb.from("memories").update(upd).eq("id", m.id);
+  if (error) {
+    showToast("ذخیره نشد: " + error.message, 5000);
+    return;
+  }
+  Object.assign(m, meta);
+  if (seen !== undefined) m.seen = seen;
+  buzz(10);
+  renderMovies();
+}
+function ticket(m, n) {
+  const mine = m.by === (currentUser && currentUser.id);
+  const t = h("article", "ticket" + (m.seen ? " seen" : ""));
+  const body = h("div", "tbody");
+  body.append(h("h3", "", m.title), h("p", "tmeta", [m.y, mine ? "پیشنهاد من" : "پیشنهاد او"].filter(Boolean).join(" · ")));
+  const row = h("div", "row");
+  if (!m.seen) {
+    const b = h("button", "pill", "دیدیم ✓");
+    b.type = "button";
+    b.addEventListener("click", () => saveMovie(m, { w: todayValue() }, true));
+    row.append(b);
+  } else {
+    for (let i = 1; i <= 5; i++) {
+      const s = h("button", "hrt" + (i <= m.r ? " on" : ""), "♥");
+      s.type = "button";
+      s.setAttribute("aria-label", "امتیاز " + i);
+      s.addEventListener("click", () => saveMovie(m, { r: i }));
+      row.append(s);
+    }
+  }
+  const d = h("button", "link", "حذف");
+  d.type = "button";
+  d.addEventListener("click", async () => {
+    if (!d.dataset.sure) {
+      d.dataset.sure = "1";
+      d.textContent = "مطمئنی؟";
+      setTimeout(() => { d.dataset.sure = ""; d.textContent = "حذف"; }, 3000);
+      return;
+    }
+    const { error } = await sb.from("memories").delete().eq("id", m.id);
+    if (error) { showToast("حذف نشد: " + error.message, 5000); return; }
+    moviesCache = moviesCache.filter((x) => x.id !== m.id);
+    renderMovies();
+  });
+  row.append(d);
+  body.append(row);
+  t.append(h("div", "stub", faNum(n)), body);
+  reveal(t);
+  return t;
+}
+function renderMovies() {
+  const total = moviesCache.length;
+  const seen = moviesCache.filter((m) => m.seen).length;
+  document.getElementById("mv-count").textContent = faNum(seen) + " از " + faNum(total);
+  document.getElementById("mv-ring").style.strokeDashoffset = 163.4 * (1 - (total ? seen / total : 0));
+  document.getElementById("mvh-text").textContent = total ? "پلی‌لیست فیلم‌ها · " + faNum(seen) + " از " + faNum(total) + " دیدیم" : "پلی‌لیست فیلم‌های ما";
+  document.getElementById("mvh-fill").style.width = (total ? (seen / total) * 100 : 0) + "%";
+  document.querySelectorAll("#mv-tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === mvTab));
+  const box = document.getElementById("mv-list");
+  box.textContent = "";
+  const list = moviesCache.filter((m) => m.seen === (mvTab === "seen"));
+  if (!list.length) {
+    box.append(h("p", "empty", mvTab === "seen" ? "هنوز فیلمی ندیده‌اید." : "اولین فیلم را به لیست اضافه کن."));
+    return;
+  }
+  list.forEach((m, i) => box.append(ticket(m, i + 1)));
+}
+document.querySelectorAll("#mv-tabs button").forEach((b) => b.addEventListener("click", () => { mvTab = b.dataset.tab; buzz(8); renderMovies(); }));
+document.getElementById("movie-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const title = document.getElementById("movie-title").value.trim();
+  const y = document.getElementById("movie-year").value.trim();
+  if (!title) return;
+  const { data, error } = await sb
+    .from("memories")
+    .insert({ title: title, content: JSON.stringify({ y: y }), memory_date: todayValue(), created_by: currentUser.id, kind: "movie" })
+    .select()
+    .single();
+  if (error) {
+    showToast("افزوده نشد: " + error.message, 6000);
+    return;
+  }
+  moviesCache.push(movieOf(fromRow(data)));
+  e.target.reset();
+  mvTab = "todo";
+  buzz([10, 30, 10]);
+  renderMovies();
+  showToast("به پلی‌لیست اضافه شد ♡");
+});
+function spin() {
+  const pool = moviesCache.filter((m) => !m.seen);
+  if (!pool.length) {
+    showToast("اول چند فیلم به «می‌خوایم ببینیم» اضافه کن");
+    return;
+  }
+  const el = document.getElementById("pick-name");
+  document.getElementById("pick").classList.add("show");
+  el.classList.remove("done");
+  const final = pool[Math.floor(Math.random() * pool.length)];
+  const total = pool.length > 1 ? 24 : 1;
+  let i = 0;
+  let delay = 60;
+  clearTimeout(pickTimer);
+  (function step() {
+    i++;
+    el.textContent = (i >= total ? final : pool[Math.floor(Math.random() * pool.length)]).title;
+    buzz(6);
+    if (i >= total) { el.classList.add("done"); buzz([15, 40, 25]); return; }
+    delay *= 1.09;
+    pickTimer = setTimeout(step, delay);
+  })();
+}
+function closePick() {
+  clearTimeout(pickTimer);
+  document.getElementById("pick").classList.remove("show");
+}
+document.getElementById("mv-pick").addEventListener("click", spin);
+document.getElementById("pick-again").addEventListener("click", spin);
+document.getElementById("pick-ok").addEventListener("click", closePick);
+
+/* ===== IDEAS BOX (صندوق پیشنهادات) ===== */
+function renderIdeas() {
+  const box = document.getElementById("ideas-in");
+  box.textContent = "";
+  const me = currentUser && currentUser.id;
+  const list = ideasCache.filter((m) => m.by !== me).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  if (!list.length) {
+    box.append(h("p", "muted", "هنوز پیشنهادی نرسیده."));
+    return;
+  }
+  list.forEach((m) => {
+    const row = h("div", "idea" + (m.favorite ? " done" : ""));
+    const b = h("button", "icon-btn", m.favorite ? "انجام شد ✓" : "انجام شد");
+    b.type = "button";
+    b.addEventListener("click", () => toggleIdea(m.id));
+    row.append(h("p", "", m.content), h("small", "", faDate(m.date)), b);
+    box.append(row);
+  });
+}
+async function toggleIdea(id) {
+  const m = ideasCache.find((x) => x.id === id);
+  if (!m) return;
+  const { error } = await sb.from("memories").update({ favorite: !m.favorite }).eq("id", id);
+  if (error) {
+    showToast("تغییر نکرد: " + error.message, 5000);
+    return;
+  }
+  m.favorite = !m.favorite;
+  buzz(10);
+  renderIdeas();
+}
+document.getElementById("idea-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const text = document.getElementById("idea-text").value.trim();
+  if (!text) {
+    showToast("ایده‌ات را بنویس");
+    return;
+  }
+  const { data, error } = await sb
+    .from("memories")
+    .insert({ title: "ایده", content: text, memory_date: todayValue(), created_by: currentUser.id, kind: "idea" })
+    .select()
+    .single();
+  if (error) {
+    showToast("ارسال نشد: " + error.message, 6000);
+    return;
+  }
+  ideasCache.push(fromRow(data));
+  e.target.reset();
+  buzz([10, 30, 10]);
+  showToast("پیشنهادت ثبت شد ♡");
+  showPage("home-page");
+});
 
 /* ===== LOGIN STATES (خطا، تیک، خوش‌آمد) ===== */
 const CHECK = '<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>';

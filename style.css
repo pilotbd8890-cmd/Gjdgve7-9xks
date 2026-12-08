@@ -241,3 +241,61 @@ body.logged-out #login-page{display:flex;flex-direction:column;justify-content:c
 #login-form:focus-within::before{animation-play-state:running}
 #drawer .scrim{-webkit-backdrop-filter:none;backdrop-filter:none}
 .nav{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+
+/* ---- صندوق پیشنهادات ---- */
+.idea{padding:12px 0;border-bottom:1px solid var(--line)}
+.idea:last-child{border-bottom:0}
+.idea p{margin:0 0 4px;white-space:pre-wrap}
+.idea small{display:block;margin-bottom:8px;color:var(--tx3)}
+.idea.done p{opacity:.55;text-decoration:line-through}
+.sheet>:nth-child(6){transition-delay:.39s}
+
+/* ---- پلی‌لیست فیلم‌ها ---- */
+.mv-home{display:block;width:100%;padding:14px;text-align:right;background:var(--sf);border:1px solid var(--line);border-radius:var(--r2);color:var(--tx);font:500 15px "Vazirmatn",sans-serif;cursor:pointer;transition:transform .2s}
+.mv-home:active{transform:scale(.98)}
+.mvh-bar{display:block;height:4px;margin-top:10px;overflow:hidden;border-radius:99px;background:var(--line)}
+.mvh-bar u{display:block;width:0;height:100%;background:var(--ac);text-decoration:none;transition:width .8s}
+.mv-top{display:flex;align-items:center;gap:12px;padding:12px;background:var(--sf);border:1px solid var(--line);border-radius:var(--r2)}
+.mv-top b{display:block;font-weight:700}
+.mv-top small{color:var(--tx2)}
+.mv-top .pill{margin-inline-start:auto}
+.ring{flex:none;width:52px;height:52px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:6}
+.ring .r0{stroke:var(--line)}
+.ring .r1{stroke:var(--ac);stroke-linecap:round;stroke-dasharray:163.4;stroke-dashoffset:163.4;transition:stroke-dashoffset .8s cubic-bezier(.2,.9,.2,1)}
+.mv-tabs{margin:16px 0 12px}
+.mv-tabs button{flex:1}
+.ticket{position:relative;display:flex;margin-bottom:12px;overflow:hidden;background:var(--sf);border:1px solid var(--line);border-radius:var(--r2)}
+.stub{display:grid;place-items:center;flex:none;width:56px;border-inline-end:2px dashed var(--line);color:var(--ac);font-size:1.25rem;font-weight:800}
+.ticket.seen .stub{color:var(--tx3)}
+.ticket::before,.ticket::after{content:"";position:absolute;inset-inline-start:46px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
+.ticket::before{top:-11px}
+.ticket::after{bottom:-11px}
+.tbody{flex:1;padding:12px 14px}
+.tbody h3{margin:0;font-size:1.125rem;font-weight:700}
+.tmeta{margin:0 0 4px;color:var(--tx3);font-size:12px}
+.tbody .row{align-items:center;flex-wrap:wrap;margin-top:8px}
+.tbody .link{margin-inline-start:auto}
+.hrt{min-width:36px;min-height:44px;background:none;border:0;color:var(--tx3);font-size:20px;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.8,.4,1),color .2s}
+.hrt.on{color:var(--ac)}
+.hrt:active{transform:scale(1.4)}
+#pick{position:fixed;inset:0;z-index:45;display:none;place-items:center;padding:24px;background:rgba(0,0,0,.6)}
+#pick.show{display:grid}
+.pick-card{width:100%;max-width:360px;padding:24px;text-align:center;background:var(--sf);border:1px solid var(--line);border-radius:20px}
+.pick-card p{margin:0;color:var(--tx2)}
+#pick-name{display:flex;align-items:center;justify-content:center;min-height:4.5em;margin:12px 0;font-size:1.5rem;font-weight:800;line-height:1.5}
+#pick-name.done{color:var(--ac);animation:pop .5s cubic-bezier(.3,1.8,.4,1)}
+[data-theme=dark] #pick-name.done{text-shadow:0 0 18px rgba(255,111,168,.5)}
+.sheet>:nth-child(7){transition-delay:.45s}
+
+/* ---- هالهٔ رنگ پاستلی ---- */
+.card.has-halo,.letter.has-halo{border-color:color-mix(in srgb,var(--halo) 38%,var(--line));background:radial-gradient(130% 95% at 100% 0,color-mix(in srgb,var(--halo) 30%,transparent),transparent 62%),var(--sf);box-shadow:0 12px 30px -20px var(--halo)}
+[data-theme=light] .card.has-halo,[data-theme=light] .letter.has-halo{background:radial-gradient(130% 95% at 100% 0,color-mix(in srgb,var(--halo) 55%,transparent),transparent 62%),var(--sf)}
+.has-halo .chip{background:color-mix(in srgb,var(--halo) 22%,transparent);color:color-mix(in srgb,var(--halo) 70%,var(--tx))}
+[data-theme=light] .has-halo .chip{color:var(--tx)}
+.letter.has-halo::before{background:color-mix(in srgb,var(--halo) 28%,var(--sf2))}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.sw{position:relative;width:36px;height:36px;border:0;border-radius:50%;cursor:pointer;transition:transform .25s cubic-bezier(.3,1.8,.4,1),box-shadow .2s}
+.sw::before{content:"";position:absolute;inset:-6px}
+.sw.on{transform:scale(1.18);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--tx)}
+.sw:active{transform:scale(.9)}
