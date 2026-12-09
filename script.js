@@ -504,7 +504,7 @@ document.getElementById("w-btn").addEventListener("click", () => {
 });
 
 /* ===== LOOK (کادر نئونی و ظاهر کلمات) ===== */
-document.querySelectorAll("input:not([type=file]),textarea:not(#backup-box)").forEach((el) => {
+document.querySelectorAll("input:not([type=file]):not([type=hidden]),textarea:not(#backup-box)").forEach((el) => {
   if (el.closest("#login-form")) return;
   const w = h("div", "neon");
   el.replaceWith(w);
@@ -604,8 +604,141 @@ function renderDatesLock() {
   document.getElementById("kv-anniv").textContent = dt.anniversary ? faDate(dt.anniversary) : "-";
 }
 
+/* ===== JALALI DATE PICKER (تقویم شمسی) ===== */
+function div(a, b) { return ~~(a / b); }
+function mod(a, b) { return a - ~~(a / b) * b; }
+const JBREAKS = [-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178];
+function jalCal(jy) {
+  const gy = jy + 621;
+  let leapJ = -14, jp = JBREAKS[0], jm, jump = 0, n, i;
+  for (i = 1; i < JBREAKS.length; i++) {
+    jm = JBREAKS[i];
+    jump = jm - jp;
+    if (jy < jm) break;
+    leapJ = leapJ + div(jump, 33) * 8 + div(mod(jump, 33), 4);
+    jp = jm;
+  }
+  n = jy - jp;
+  leapJ = leapJ + div(n, 33) * 8 + div(mod(n, 33) + 3, 4);
+  if (mod(jump, 33) === 4 && jump - n === 4) leapJ += 1;
+  const leapG = div(gy, 4) - div((div(gy, 100) + 1) * 3, 4) - 150;
+  const march = 20 + leapJ - leapG;
+  if (jump - n < 6) n = n - jump + div(jump + 4, 33) * 33;
+  let leap = mod(mod(n + 1, 33) - 1, 4);
+  if (leap === -1) leap = 4;
+  return { leap: leap, gy: gy, march: march };
+}
+function g2d(gy, gm, gd) {
+  let d = div((gy + div(gm - 8, 6) + 100100) * 1461, 4) + div(153 * mod(gm + 9, 12) + 2, 5) + gd - 34840408;
+  d = d - div(div(gy + 100100 + div(gm - 8, 6), 100) * 3, 4) + 752;
+  return d;
+}
+function d2g(jdn) {
+  let j = 4 * jdn + 139361631;
+  j = j + div(div(4 * jdn + 183187720, 146097) * 3, 4) * 4 - 3908;
+  const i = div(mod(j, 1461), 4) * 5 + 308;
+  const gd = div(mod(i, 153), 5) + 1;
+  const gm = mod(div(i, 153), 12) + 1;
+  const gy = div(j, 1461) - 100100 + div(8 - gm, 6);
+  return { gy: gy, gm: gm, gd: gd };
+}
+function j2d(jy, jm, jd) {
+  const r = jalCal(jy);
+  return g2d(r.gy, 3, r.march) + (jm - 1) * 31 - div(jm, 7) * (jm - 7) + jd - 1;
+}
+function d2j(jdn) {
+  const g = d2g(jdn);
+  let jy = g.gy - 621;
+  const r = jalCal(jy);
+  const jdn1f = g2d(g.gy, 3, r.march);
+  let k = jdn - jdn1f;
+  if (k >= 0) {
+    if (k <= 185) return { jy: jy, jm: 1 + div(k, 31), jd: mod(k, 31) + 1 };
+    k -= 186;
+  } else {
+    jy -= 1;
+    k += 179;
+    if (r.leap === 1) k += 1;
+  }
+  return { jy: jy, jm: 7 + div(k, 30), jd: mod(k, 30) + 1 };
+}
+function jLen(jy, jm) {
+  return jm <= 6 ? 31 : jm <= 11 ? 30 : jalCal(jy).leap === 0 ? 30 : 29;
+}
+
+const JMONTHS = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
+const JWD = ["ش", "ی", "د", "س", "چ", "پ", "ج"];
+function pad2(n) { return String(n).padStart(2, "0"); }
+function isoToJ(iso) {
+  const p = iso.split("-").map(Number);
+  return d2j(g2d(p[0], p[1], p[2]));
+}
+function jToIso(jy, jm, jd) {
+  const g = d2g(j2d(jy, jm, jd));
+  return g.gy + "-" + pad2(g.gm) + "-" + pad2(g.gd);
+}
+let dpEl = null, dpY = 1404, dpM = 1;
+function dpDraw() {
+  document.getElementById("dp-title").textContent = JMONTHS[dpM - 1];
+  document.getElementById("dp-year").textContent = faNum(dpY).replace(/٬/g, "");
+  const grid = document.getElementById("dp-grid");
+  grid.textContent = "";
+  JWD.forEach((w) => grid.append(h("span", "dp-wd", w)));
+  const first = j2d(dpY, dpM, 1);
+  for (let i = 0; i < (first + 2) % 7; i++) grid.append(h("span"));
+  const sel = dpEl && dpEl.value;
+  const today = todayValue();
+  for (let d = 1; d <= jLen(dpY, dpM); d++) {
+    const iso = jToIso(dpY, dpM, d);
+    const b = h("button", "dp-d" + (iso === sel ? " sel" : "") + (iso === today ? " today" : ""), faNum(d));
+    b.type = "button";
+    b.addEventListener("click", () => dpPick(iso));
+    grid.append(b);
+  }
+}
+function dpPick(iso) {
+  dpEl.value = iso;
+  dpEl.dispatchEvent(new Event("input", { bubbles: true }));
+  buzz(10);
+  document.getElementById("dp").classList.remove("show");
+}
+function dpMove(dm, dy) {
+  dpM += dm;
+  dpY += dy;
+  if (dpM > 12) { dpM = 1; dpY++; }
+  if (dpM < 1) { dpM = 12; dpY--; }
+  buzz(6);
+  dpDraw();
+}
+document.getElementById("dp-pm").addEventListener("click", () => dpMove(-1, 0));
+document.getElementById("dp-nm").addEventListener("click", () => dpMove(1, 0));
+document.getElementById("dp-py").addEventListener("click", () => dpMove(0, -1));
+document.getElementById("dp-ny").addEventListener("click", () => dpMove(0, 1));
+document.getElementById("dp-today").addEventListener("click", () => dpPick(todayValue()));
+document.getElementById("dp-close").addEventListener("click", () => document.getElementById("dp").classList.remove("show"));
+document.querySelector("#dp .dp-back").addEventListener("click", () => document.getElementById("dp").classList.remove("show"));
+document.querySelectorAll(".dp").forEach((btn) => {
+  const el = document.getElementById(btn.dataset.for);
+  const label = btn.querySelector(".dp-t");
+  const desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+  function sync() {
+    label.textContent = el.value ? faDate(el.value) : "انتخاب تاریخ";
+    btn.classList.toggle("empty", !el.value);
+  }
+  Object.defineProperty(el, "value", { get() { return desc.get.call(el); }, set(v) { desc.set.call(el, v); sync(); } });
+  sync();
+  btn.addEventListener("click", () => {
+    dpEl = el;
+    const j = isoToJ(el.value || todayValue());
+    dpY = j.jy;
+    dpM = j.jm;
+    dpDraw();
+    document.getElementById("dp").classList.add("show");
+  });
+});
+
 /* ===== PASTEL HALO (هالهٔ رنگ) ===== */
-const PASTELS = [["#F4B6CF", "صورتی"], ["#CDB8F0", "یاسی"], ["#B3D4F0", "آبی"], ["#B5E3CC", "نعنایی"], ["#F5E6A8", "کِرِم"], ["#F9C9A6", "هلویی"], ["#E6D3BF", "شنی"], ["#F4B8B0", "مرجانی"]];
+const PASTELS = [["#F8C8DC", "گلبهی"], ["#F4B6CF", "صورتی"], ["#F7A8B8", "فلامینگو"], ["#F9C9A6", "هلویی"], ["#FAD0A0", "زردآلویی"], ["#E6D3BF", "شنی"], ["#F5E6A8", "کِرِم"], ["#F6F1A0", "لیمویی"], ["#B5E3CC", "نعنایی"], ["#C8DDB0", "مریم‌گلی"], ["#A8E0D4", "کف‌دریایی"], ["#B3D4F0", "آبی پودری"], ["#A9D6F5", "آبی آسمانی"], ["#B8C4F0", "آبی‌یاسی"], ["#CDB8F0", "یاسی"], ["#E0BCEB", "ارکیده"]];
 function swColor(id) {
   return document.getElementById(id).dataset.value || "";
 }
@@ -631,15 +764,19 @@ document.querySelectorAll(".swatches").forEach((box) => {
 });
 
 /* ===== MOVIES (پلی‌لیست فیلم‌ها) ===== */
+function myName() {
+  const m = (currentUser && currentUser.user_metadata) || {};
+  return m.first_name || "";
+}
 let mvTab = "todo";
 let pickTimer;
 function movieOf(m) {
   let x = {};
   try { x = JSON.parse(m.content) || {}; } catch (e) {}
-  return { id: m.id, title: m.title, y: x.y || "", r: x.r || 0, w: x.w || "", seen: m.favorite, by: m.by };
+  return { id: m.id, title: m.title, y: x.y || "", r: x.r || 0, w: x.w || "", n: x.n || "", seen: m.favorite, by: m.by };
 }
 async function saveMovie(m, patch, seen) {
-  const meta = { y: m.y, r: patch.r !== undefined ? patch.r : m.r, w: patch.w !== undefined ? patch.w : m.w };
+  const meta = { y: m.y, n: m.n, r: patch.r !== undefined ? patch.r : m.r, w: patch.w !== undefined ? patch.w : m.w };
   const upd = { content: JSON.stringify(meta) };
   if (seen !== undefined) upd.favorite = seen;
   const { error } = await sb.from("memories").update(upd).eq("id", m.id);
@@ -656,7 +793,7 @@ function ticket(m, n) {
   const mine = m.by === (currentUser && currentUser.id);
   const t = h("article", "ticket" + (m.seen ? " seen" : ""));
   const body = h("div", "tbody");
-  body.append(h("h3", "", m.title), h("p", "tmeta", [m.y, mine ? "پیشنهاد من" : "پیشنهاد او"].filter(Boolean).join(" · ")));
+  body.append(h("h3", "", m.title), h("p", "tmeta", [m.y, (m.n || (mine ? myName() : "")) ? "پیشنهاد " + (m.n || myName()) : ""].filter(Boolean).join(" · ")));
   const row = h("div", "row");
   if (!m.seen) {
     const b = h("button", "pill", "دیدیم ✓");
@@ -717,7 +854,7 @@ document.getElementById("movie-form").addEventListener("submit", async (e) => {
   if (!title) return;
   const { data, error } = await sb
     .from("memories")
-    .insert({ title: title, content: JSON.stringify({ y: y }), memory_date: todayValue(), created_by: currentUser.id, kind: "movie" })
+    .insert({ title: title, content: JSON.stringify({ y: y, n: myName() }), memory_date: todayValue(), created_by: currentUser.id, kind: "movie" })
     .select()
     .single();
   if (error) {
@@ -730,6 +867,7 @@ document.getElementById("movie-form").addEventListener("submit", async (e) => {
   buzz([10, 30, 10]);
   renderMovies();
   showToast("به پلی‌لیست اضافه شد ♡");
+  showPage("movies-page");
 });
 function spin() {
   const pool = moviesCache.filter((m) => !m.seen);
@@ -839,8 +977,10 @@ async function greet(user) {
 }
 
 /* ===== LOGIN ===== */
+const bootT0 = performance.now();
 function hideLoading() {
-  document.getElementById("loading").classList.remove("show");
+  const wait = Math.max(0, 1400 - (performance.now() - bootT0));
+  setTimeout(() => document.getElementById("loading").classList.remove("show"), wait);
 }
 const DOTS = '<span class="dots"><i></i><i></i><i></i></span>';
 function showLogin() {

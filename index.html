@@ -38,6 +38,7 @@
 <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></symbol>
 <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
 <symbol id="i-film" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></symbol>
 </defs></svg>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
@@ -47,7 +48,11 @@
 <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.7A4.5 4.5 0 0 1 20 9c0 5.8-8 11-8 11z"/></symbol>
 <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
 </defs></svg>
-<div id="loading" class="show" role="status" aria-label="در حال بارگذاری"><span class="dots"><i></i><i></i><i></i></span></div>
+<div id="loading" class="show" role="status" aria-label="در حال بارگذاری">
+  <svg class="intro-heart" viewBox="0 0 64 64" aria-hidden="true"><path class="ih" d="M32 55C12 42 6 30 6 21a12 12 0 0 1 22-6.5l4 5.5 4-5.5A12 12 0 0 1 58 21c0 9-6 21-26 34z"/><path class="iv" d="M19 26l13 11 13-11"/></svg>
+  <p class="intro-name">آرشیو خاطرات</p>
+  <span class="dots"><i></i><i></i><i></i></span>
+</div>
 <div id="sbar" aria-hidden="true"><i></i></div>
 
 <section id="login-page">
@@ -95,7 +100,7 @@
       <label for="memory-title">عنوان</label>
       <input id="memory-title" type="text" placeholder="مثلاً: اولین سفر ما" required>
       <label for="memory-date">تاریخ</label>
-      <input id="memory-date" type="date" required>
+      <input id="memory-date" type="hidden"><button class="dp" type="button" data-for="memory-date"><span class="dp-t"></span><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg></button>
       <label for="memory-content">متن خاطره</label>
       <textarea id="memory-content" rows="6" placeholder="چه اتفاقی افتاد؟" required></textarea>
       <label for="media-upload">عکس، ویدئو یا صدا (به‌زودی)</label>
@@ -153,9 +158,9 @@
       </div>
       <div id="dates-edit">
         <label for="meet-date">تاریخ آشنایی</label>
-        <input id="meet-date" type="date">
+        <input id="meet-date" type="hidden"><button class="dp" type="button" data-for="meet-date"><span class="dp-t"></span><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg></button>
         <label for="anniv-date">تاریخ سالگرد</label>
-        <input id="anniv-date" type="date">
+        <input id="anniv-date" type="hidden"><button class="dp" type="button" data-for="anniv-date"><span class="dp-t"></span><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg></button>
         <button id="save-dates" class="btn" type="button">ثبت تاریخ‌ها</button>
         <p class="hint">بعد از ثبت، قفل می‌شود و دیگر تغییر نمی‌کند.</p>
       </div>
@@ -170,6 +175,13 @@
       <div><b id="mv-count">۰ از ۰</b><small>فیلم دیدیم</small></div>
       <button id="mv-pick" class="pill" type="button">امشب چی ببینیم؟</button>
     </div>
+    <button class="btn" data-go="movie-add-page" type="button">افزودن فیلم</button>
+    <div class="seg mv-tabs" id="mv-tabs"><button data-tab="todo" class="on" type="button">می‌خوایم ببینیم</button><button data-tab="seen" type="button">دیدیم</button></div>
+    <div id="mv-list"></div>
+  </section>
+
+  <section id="movie-add-page" class="page">
+    <div class="pagehead"><h2>فیلم تازه</h2><button class="ibtn" data-go="movies-page" type="button" aria-label="بازگشت"><svg class="ic"><use href="#i-back"/></svg></button></div>
     <form id="movie-form">
       <label for="movie-title">فیلم تازه</label>
       <input id="movie-title" type="text" placeholder="اسم فیلم" required>
@@ -177,8 +189,6 @@
       <input id="movie-year" type="text" inputmode="numeric" placeholder="مثلاً ۲۰۱۴">
       <button class="btn" type="submit">افزودن به لیست</button>
     </form>
-    <div class="seg mv-tabs" id="mv-tabs"><button data-tab="todo" class="on" type="button">می‌خوایم ببینیم</button><button data-tab="seen" type="button">دیدیم</button></div>
-    <div id="mv-list"></div>
   </section>
 
   <section id="ideas-page" class="page">
@@ -223,6 +233,12 @@
 
 <div id="greet" aria-live="polite"><span id="greet-av" class="av lg">؟</span><p>خوش آمدی</p><b id="greet-name"></b><i class="bar"><u></u></i></div>
 <div id="pick" role="dialog" aria-label="انتخاب فیلم"><div class="pick-card"><p>امشب می‌بینیم...</p><b id="pick-name">؟</b><div class="btns"><button id="pick-ok" class="btn" type="button">همینو!</button><button id="pick-again" class="btn ghost" type="button">دوباره</button></div></div></div>
+<div id="dp" role="dialog" aria-label="انتخاب تاریخ"><div class="dp-back"></div><div class="dp-sheet">
+  <div class="dp-nav"><button id="dp-pm" class="ibtn" type="button" aria-label="ماه قبل">→</button><b id="dp-title"></b><button id="dp-nm" class="ibtn" type="button" aria-label="ماه بعد">←</button></div>
+  <div class="dp-nav"><button id="dp-py" class="ibtn" type="button" aria-label="سال قبل">→</button><b id="dp-year"></b><button id="dp-ny" class="ibtn" type="button" aria-label="سال بعد">←</button></div>
+  <div class="dp-grid" id="dp-grid"></div>
+  <div class="dp-foot"><button id="dp-today" class="btn small" type="button">امروز</button><button id="dp-close" class="btn ghost" type="button">بستن</button></div>
+</div></div>
 <div id="welcome" role="dialog" aria-label="پیام برای دیانا">
   <div class="w-inner">
     <p class="w-kicker">برای دیانا</p>
