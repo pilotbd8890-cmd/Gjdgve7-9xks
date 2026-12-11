@@ -492,3 +492,8 @@ button.ticket{align-items:center;gap:12px;padding:12px;border-radius:20px;border
 #avatar{animation:avRing 3s ease-out infinite}
 @keyframes avRing{from{box-shadow:0 0 0 0 rgba(255,111,168,.5)}to{box-shadow:0 0 0 10px rgba(255,111,168,0)}}
 [data-theme=light] .chip-user{border-color:rgba(29,26,34,.12);box-shadow:inset 1px 1px 0 rgba(255,255,255,.7),0 10px 26px -16px rgba(80,40,120,.4)}
+
+/* ---- نوار بالای صفحهٔ اصلی همراه اسکرول ---- */
+.topbar{position:sticky;top:max(8px,env(safe-area-inset-top));z-index:20}
+.topbar::before{content:"";position:absolute;z-index:-1;inset:-14px -16px -10px;pointer-events:none;background:linear-gradient(var(--bg) 45%,transparent)}
+body.menu-open .topbar{z-index:40}

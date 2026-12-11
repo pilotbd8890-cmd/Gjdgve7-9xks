@@ -443,12 +443,6 @@ function makeLetter(m) {
   }
   const lb = h("div", "letter-body");
   lb.append(h("p", "", m.content));
-  {
-    const eb = h("button", "btn small", "ویرایش نامه");
-    eb.type = "button";
-    eb.addEventListener("click", () => openEdit(m));
-    lb.append(eb);
-  }
   c.append(head, lb);
   cardBar(c, m, false);
   reveal(c);
@@ -996,7 +990,7 @@ function ticket(m, n) {
   t.type = "button";
   const hv = hashOf(m.title);
   const c1 = PASTELS[hv % PASTELS.length][0];
-  const c2 = PASTELS[(hv >> 4) % PASTELS.length][0];
+  const c2 = PASTELS[(hv >>> 4) % PASTELS.length][0];
   t.style.setProperty("--halo", c1);
   const poster = h("div", "poster", m.title.trim().charAt(0) || "؟");
   poster.style.background = "linear-gradient(160deg," + c1 + "," + c2 + ")";
@@ -1332,7 +1326,7 @@ async function greet(user) {
 /* ===== LOGIN ===== */
 const bootT0 = performance.now();
 function hideLoading() {
-  const wait = Math.max(0, 1400 - (performance.now() - bootT0));
+  const wait = Math.max(0, 250 - (performance.now() - bootT0));
   setTimeout(() => document.getElementById("loading").classList.remove("show"), wait);
 }
 const DOTS = '<span class="dots"><i></i><i></i><i></i></span>';
