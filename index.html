@@ -39,6 +39,8 @@
 <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
 <symbol id="i-film" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4"/></symbol>
 <symbol id="i-cal" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></symbol>
+<symbol id="i-popcorn" viewBox="0 0 24 24"><path d="M6 11l1.5 10h9L18 11zM10 11l.6 10M14 11l-.6 10M7 11a2.6 2.6 0 0 1 .8-5 3 3 0 0 1 5.4-1.2 3 3 0 0 1 4.6 2.6A2.6 2.6 0 0 1 17 11"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" style="stroke-width:3"/></symbol>
 </defs></svg>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
@@ -83,6 +85,7 @@
       <div class="stat"><b id="days-count">۰</b><span>روز با هم</span></div>
     </div>
     <div class="block"><p class="label">ما</p><div id="dates-card"></div></div>
+    <div class="block"><p class="label">همراهِ من</p><div id="partner-card"></div></div>
     <div class="block"><p class="label">فیلم‌ها</p><button class="mv-home" data-go="movies-page" type="button"><b id="mvh-text">پلی‌لیست فیلم‌های ما</b><i class="mvh-bar"><u id="mvh-fill"></u></i></button></div>
     <div class="block"><div class="head"><p class="label">علاقه‌مندی‌ها</p><button class="link" data-go="favorites-page" type="button">همه</button></div><div id="favorites-grid" class="rail"></div></div>
   </section>
@@ -165,6 +168,7 @@
         <p class="hint">بعد از ثبت، قفل می‌شود و دیگر تغییر نمی‌کند.</p>
       </div>
     </div>
+    <div class="panel"><h3 class="ptitle">حریم خصوصی</h3><label class="switch-row" for="show-seen"><span>نمایش آخرین بازدید من به همراهم</span><input id="show-seen" class="switch" type="checkbox" checked></label></div>
     <div class="panel"><h3 class="ptitle">پیشنهادهای رسیده</h3><div id="ideas-in"></div></div>
   </section>
 
@@ -173,11 +177,39 @@
     <div class="mv-top">
       <svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="r0" cx="32" cy="32" r="26"/><circle id="mv-ring" class="r1" cx="32" cy="32" r="26"/></svg>
       <div><b id="mv-count">۰ از ۰</b><small>فیلم دیدیم</small></div>
-      <button id="mv-pick" class="pill" type="button">امشب چی ببینیم؟</button>
+      <button id="mv-pick" class="pill" type="button"><svg class="ic" aria-hidden="true"><use href="#i-popcorn"/></svg>امشب چی ببینیم؟</button>
     </div>
+    <div class="mv-sky"><svg id="mv-sky-svg" viewBox="0 0 320 150" role="img" aria-label="آسمان فیلم‌های ما"></svg><p id="mv-sky-cap" class="sky-cap"></p></div>
     <button class="btn" data-go="movie-add-page" type="button">افزودن فیلم</button>
+    <div id="mv-hero"></div>
     <div class="seg mv-tabs" id="mv-tabs"><button data-tab="todo" class="on" type="button">می‌خوایم ببینیم</button><button data-tab="seen" type="button">دیدیم</button></div>
     <div id="mv-list"></div>
+  </section>
+
+  <section id="movie-page" class="page">
+    <div class="pagehead"><h2 id="md-title"></h2><button class="ibtn" data-go="movies-page" type="button" aria-label="بازگشت"><svg class="ic"><use href="#i-back"/></svg></button></div>
+    <p id="md-meta" class="tmeta"></p>
+    <div id="md-view">
+      <div class="mv-facts"><span id="mv-status" class="chip"></span><span id="mv-date" class="tmeta"></span></div>
+      <div id="mv-score" class="mv-score" hidden><b id="mv-score-n"></b><small>از ۵</small></div>
+      <p class="label">توضیحات</p>
+      <p id="mv-notes" class="mv-notes"></p>
+      <button id="md-edit-btn" class="btn" type="button">ویرایش</button>
+    </div>
+    <div id="md-edit" hidden>
+      <div class="seg full" id="md-seen"><button data-s="0" type="button">هنوز ندیدیم</button><button data-s="1" type="button">دیدیم</button></div>
+      <div id="md-seen-box" hidden>
+        <label>تاریخ دیدن</label>
+        <input id="md-date" type="hidden"><button class="dp" type="button" data-for="md-date"><span class="dp-t"></span><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg></button>
+        <p class="label" style="margin-top:16px">امتیاز</p>
+        <div id="md-rate"></div>
+      </div>
+      <label for="md-notes">توضیحات</label>
+      <textarea id="md-notes" rows="5" placeholder="چی دوست داشتی؟ چه حسی داشت؟"></textarea>
+      <button id="md-save" class="btn" type="button">ذخیره</button>
+      <button id="md-cancel" class="btn ghost" type="button">انصراف</button>
+      <button id="md-del" class="btn ghost" type="button">حذف این فیلم</button>
+    </div>
   </section>
 
   <section id="movie-add-page" class="page">
@@ -188,6 +220,24 @@
       <label for="movie-year">سال (اختیاری)</label>
       <input id="movie-year" type="text" inputmode="numeric" placeholder="مثلاً ۲۰۱۴">
       <button class="btn" type="submit">افزودن به لیست</button>
+    </form>
+  </section>
+
+  <section id="edit-page" class="page">
+    <div class="pagehead"><h2 id="edit-heading">ویرایش</h2><button id="edit-back" class="ibtn" type="button" aria-label="بازگشت"><svg class="ic"><use href="#i-back"/></svg></button></div>
+    <form id="edit-form">
+      <label for="edit-title">عنوان</label>
+      <input id="edit-title" type="text" required>
+      <div id="edit-date-box">
+        <label>تاریخ</label>
+        <input id="edit-date" type="hidden"><button class="dp" type="button" data-for="edit-date"><span class="dp-t"></span><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg></button>
+      </div>
+      <label for="edit-content">متن</label>
+      <textarea id="edit-content" rows="8" required></textarea>
+      <p class="label" style="margin-top:16px">رنگ هاله (اختیاری)</p>
+      <div class="swatches" id="edit-sw"></div>
+      <button class="btn" type="submit">ذخیره تغییرات</button>
+      <button id="edit-cancel" class="btn ghost" type="button">انصراف</button>
     </form>
   </section>
 
@@ -232,6 +282,16 @@
 </div>
 
 <div id="greet" aria-live="polite"><span id="greet-av" class="av lg">؟</span><p>خوش آمدی</p><b id="greet-name"></b><i class="bar"><u></u></i></div>
+<div id="mv-intro" aria-hidden="true">
+  <div class="moon"></div>
+  <div id="intro-stars"></div>
+  <div class="intro-core">
+    <div class="venn"><i></i><i></i><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg></div>
+    <h2 class="intro-title">شب‌های فیلمِ ما</h2>
+    <p class="en" id="mv-en">Our movie nights</p>
+    <p class="intro-hint">برای ورود بزن</p>
+  </div>
+</div>
 <div id="pick" role="dialog" aria-label="انتخاب فیلم"><div class="pick-card"><p>امشب می‌بینیم...</p><b id="pick-name">؟</b><div class="btns"><button id="pick-ok" class="btn" type="button">همینو!</button><button id="pick-again" class="btn ghost" type="button">دوباره</button></div></div></div>
 <div id="dp" role="dialog" aria-label="انتخاب تاریخ"><div class="dp-back"></div><div class="dp-sheet">
   <div class="dp-nav"><button id="dp-pm" class="ibtn" type="button" aria-label="ماه قبل">→</button><b id="dp-title"></b><button id="dp-nm" class="ibtn" type="button" aria-label="ماه بعد">←</button></div>
