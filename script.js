@@ -20,6 +20,10 @@ function showPage(pageId) {
     b.classList.toggle("active", b.dataset.page === pageId));
   document.body.classList.toggle("sky-on", ["movies-page", "movie-page", "movie-add-page"].indexOf(pageId) >= 0);
   if (pageId === "movies-page" && ["movies-page", "movie-page", "movie-add-page"].indexOf(prevPage) < 0) playMvIntro();
+  if ((pageId === "archive-page" || pageId === "letters-page") && !localStorage.getItem("lp_hint")) {
+    try { localStorage.setItem("lp_hint", "1"); } catch (e) {}
+    setTimeout(() => showToast("برای گزینه‌ها، خاطره یا نامه را نگه دار", 4500), 700);
+  }
   window.scrollTo(0, 0);
   if (pageId === "archive-page") {
     try { localStorage.setItem("archive_seen", new Date().toISOString()); } catch (e) {}
@@ -44,6 +48,7 @@ let memCache = [];
 let currentUser = null;
 let datesRow = null;
 let ideasCache = [];
+let profRows = [], profRow = null, myProf = {};
 let moviesCache = [];
 function getMemories() {
   return memCache;
@@ -69,7 +74,10 @@ async function loadMemories() {
   }
   ideasCache = data.filter((r) => r.kind === "idea").map(fromRow);
   moviesCache = data.filter((r) => r.kind === "movie").map(fromRow).map(movieOf);
-  memCache = data.filter((r) => ["dates", "idea", "movie", "presence"].indexOf(r.kind) < 0).map(fromRow);
+  memCache = data.filter((r) => ["dates", "idea", "movie", "presence", "profile"].indexOf(r.kind) < 0).map(fromRow);
+  profRows = data.filter((r) => r.kind === "profile");
+  profRow = profRows.find((r) => r.created_by === (currentUser && currentUser.id)) || null;
+  try { myProf = profRow ? JSON.parse(profRow.content) || {} : {}; } catch (e) { myProf = {}; }
   datesRow = data.find((r) => r.kind === "dates") || null;
   try { datesCache = datesRow ? JSON.parse(datesRow.content) : null; } catch (e) { datesCache = null; }
 }
@@ -125,6 +133,7 @@ function faNum(n) {
 function makeCard(m, withActions) {
   const card = h("article", "card");
   if (!withActions) card.classList.add("compact");
+  card.dataset.id = m.id;
   if (m.color) {
     card.classList.add("has-halo");
     card.style.setProperty("--halo", m.color);
@@ -161,7 +170,7 @@ function byDateDesc(a, b) {
 }
 function renderMemories() {
   const q = document.getElementById("memory-search").value.trim();
-  const list = getMemories().filter((m) => !q || (m.title + " " + m.content).includes(q)).sort(byDateDesc);
+  const list = getMemories().filter((m) => m.kind !== "letter" && (!q || (m.title + " " + m.content).includes(q))).sort(byDateDesc);
   fillList(document.getElementById("timeline"), list, q ? "چیزی پیدا نشد." : "هنوز خاطره‌ای نداری. اولین را ثبت کن.", true);
 }
 function renderFavorites() {
@@ -219,6 +228,7 @@ function renderAll() {
   updateHome(getMemories());
   renderDates();
   renderDatesLock();
+  renderProfileExtra();
   renderLetters();
   renderIdeas();
   renderMovies();
@@ -380,6 +390,7 @@ function renderProfile() {
   document.getElementById("last-name").value = m.last_name || "";
   document.getElementById("profile-view").hidden = !full;
   document.getElementById("profile-edit").hidden = !!full;
+  renderProfileExtra();
 }
 document.getElementById("save-profile").addEventListener("click", async () => {
   const { data, error } = await sb.auth.updateUser({ data: {
@@ -391,9 +402,26 @@ document.getElementById("save-profile").addEventListener("click", async () => {
     return;
   }
   currentUser = data.user;
+  const extras = {
+    bio: document.getElementById("pf-bio-in").value.trim(),
+    birth: document.getElementById("pf-birth").value,
+    city: document.getElementById("pf-city").value.trim(),
+    fav: document.getElementById("pf-fav").value.trim(),
+    color: swColor("pf-sw")
+  };
+  const res = profRow
+    ? await sb.from("memories").update({ content: JSON.stringify(extras) }).eq("id", profRow.id).select().single()
+    : await sb.from("memories").insert({ title: "profile", content: JSON.stringify(extras), memory_date: todayValue(), created_by: currentUser.id, kind: "profile" }).select().single();
+  if (res.error) {
+    showToast("اطلاعات ذخیره نشد: " + res.error.message, 6000);
+    return;
+  }
+  profRow = res.data;
+  myProf = extras;
   renderProfile();
+  renderProfileExtra();
   buzz(15);
-  showToast("نام ذخیره شد ♡");
+  showToast("پروفایل ذخیره شد ♡");
 });
 (function scrollIndicator() {
   const bar = document.getElementById("sbar");
@@ -424,6 +452,7 @@ document.getElementById("save-profile").addEventListener("click", async () => {
 function makeLetter(m) {
   const mine = m.by === (currentUser && currentUser.id);
   const c = h("article", "letter" + (mine ? " mine" : ""));
+  c.dataset.id = m.id;
   if (m.color) {
     c.classList.add("has-halo");
     c.style.setProperty("--halo", m.color);
@@ -842,7 +871,7 @@ function cardBar(card, m, withFav) {
     fav.addEventListener("click", () => toggleFavorite(m.id));
     bar.append(fav);
   }
-  {
+  if (false) {
     const more = h("button", "more");
     more.type = "button";
     more.setAttribute("aria-label", "گزینه‌ها");
@@ -1299,6 +1328,134 @@ document.getElementById("idea-form").addEventListener("submit", async (e) => {
   buzz([10, 30, 10]);
   showToast("پیشنهادت ثبت شد ♡");
   showPage("home-page");
+});
+
+/* ===== PROFILE EXTRA (بیو، تولد، شهر، رنگ) ===== */
+const ZODIAC = ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"];
+function ageOf(iso) {
+  const b = new Date(iso + "T00:00:00"), t = new Date();
+  let a = t.getFullYear() - b.getFullYear();
+  const m = t.getMonth() - b.getMonth();
+  if (m < 0 || (m === 0 && t.getDate() < b.getDate())) a--;
+  return a;
+}
+function renderProfileExtra() {
+  if (!document.getElementById("pf-bio")) return;
+  const p = myProf || {};
+  const me = currentUser && currentUser.id;
+  const hero = document.getElementById("pf-hero");
+  hero.style.setProperty("--pc", p.color || "var(--ac)");
+  const bio = document.getElementById("pf-bio");
+  bio.textContent = p.bio || "هنوز بیویی ننوشتی. چند کلمه دربارهٔ خودت بنویس…";
+  bio.classList.toggle("empty-bio", !p.bio);
+  const chips = document.getElementById("pf-chips");
+  chips.textContent = "";
+  if (p.birth) {
+    const j = isoToJ(p.birth);
+    chips.append(h("span", "pchip", "متولد " + JMONTHS[j.jm - 1]), h("span", "pchip", "برج " + ZODIAC[j.jm - 1]), h("span", "pchip", faNum(ageOf(p.birth)) + " ساله"));
+  }
+  if (p.city) chips.append(h("span", "pchip", p.city));
+  const mine = getMemories().filter((m) => m.by === me);
+  document.getElementById("pf-n1").textContent = faNum(mine.filter((m) => m.kind !== "letter").length);
+  document.getElementById("pf-n2").textContent = faNum(mine.filter((m) => m.kind === "letter").length);
+  const dt = getDates();
+  document.getElementById("pf-n3").textContent = faNum(dt.meet ? daysSince(dt.meet) : 0);
+  const info = document.getElementById("pf-info");
+  info.textContent = "";
+  info.append(h("h3", "ptitle", "اطلاعات"));
+  function kv(k, v) {
+    const row = h("div", "kv");
+    row.append(h("span", "", k), h("b", "", v || "ثبت نشده"));
+    info.append(row);
+  }
+  let bd = "";
+  if (p.birth) {
+    const left = daysUntilAnniversary(p.birth);
+    bd = faDate(p.birth) + (left === 0 ? " · امروز تولدته!" : left !== null ? " · " + faNum(left) + " روز تا تولد بعدی" : "");
+  }
+  kv("تاریخ تولد", bd);
+  kv("شهر", p.city);
+  kv("چیزی که دوستش دارم", p.fav);
+  document.getElementById("pf-bio-in").value = p.bio || "";
+  document.getElementById("pf-birth").value = p.birth || "";
+  document.getElementById("pf-city").value = p.city || "";
+  document.getElementById("pf-fav").value = p.fav || "";
+  swSet("pf-sw", p.color || "");
+}
+
+/* ===== LONG PRESS MENU (نگه داشتن کارت) ===== */
+let lpT = null, lpFired = false, lpX = 0, lpY = 0, ctxM = null, lpEl = null;
+function lpTarget(e) {
+  return e.target.closest(".card[data-id],.letter[data-id]");
+}
+function lpCancel() {
+  clearTimeout(lpT);
+  lpT = null;
+  if (lpEl) { lpEl.classList.remove("pressing"); lpEl = null; }
+}
+document.addEventListener("pointerdown", (e) => {
+  const el = lpTarget(e);
+  if (!el || e.target.closest(".cbar,.btn,input,textarea")) return;
+  lpFired = false;
+  lpX = e.clientX;
+  lpY = e.clientY;
+  lpCancel();
+  lpEl = el;
+  el.classList.add("pressing");
+  lpT = setTimeout(() => {
+    lpT = null;
+    lpFired = true;
+    el.classList.remove("pressing");
+    lpEl = null;
+    buzz([12, 30, 12]);
+    openCtx(el);
+  }, 420);
+}, { passive: true });
+document.addEventListener("pointermove", (e) => {
+  if (lpT && Math.hypot(e.clientX - lpX, e.clientY - lpY) > 10) lpCancel();
+}, { passive: true });
+["pointerup", "pointercancel"].forEach((ev) => document.addEventListener(ev, () => {
+  lpCancel();
+  if (lpFired) setTimeout(() => { lpFired = false; }, 250);
+}, { passive: true }));
+document.addEventListener("click", (e) => {
+  if (lpFired) { e.stopPropagation(); e.preventDefault(); lpFired = false; }
+}, true);
+document.addEventListener("contextmenu", (e) => { if (lpTarget(e)) e.preventDefault(); });
+function openCtx(el) {
+  const m = memCache.find((x) => x.id === el.dataset.id);
+  if (!m) return;
+  ctxM = m;
+  const box = document.getElementById("ctx-card");
+  box.textContent = "";
+  const clone = el.cloneNode(true);
+  clone.classList.remove("open");
+  clone.classList.add("in");
+  clone.querySelectorAll(".cbar,.cmenu").forEach((n) => n.remove());
+  box.append(clone);
+  document.querySelector("#ctx-fav span").textContent = m.favorite ? "حذف از علاقه‌مندی" : "علاقه‌مندی";
+  const d = document.getElementById("ctx-del");
+  d.dataset.sure = "";
+  d.querySelector("span").textContent = "حذف";
+  document.getElementById("ctx").classList.add("show");
+}
+function closeCtx() {
+  document.getElementById("ctx").classList.remove("show");
+}
+document.getElementById("ctx").addEventListener("click", (e) => { if (e.target.id === "ctx") closeCtx(); });
+document.getElementById("ctx-edit").addEventListener("click", () => { const m = ctxM; closeCtx(); openEdit(m); });
+document.getElementById("ctx-fav").addEventListener("click", () => { const id = ctxM.id; closeCtx(); toggleFavorite(id); });
+document.getElementById("ctx-del").addEventListener("click", () => {
+  const d = document.getElementById("ctx-del");
+  if (!d.dataset.sure) {
+    d.dataset.sure = "1";
+    d.querySelector("span").textContent = "مطمئنی؟ دوباره بزن";
+    buzz([10, 30, 10]);
+    return;
+  }
+  const id = ctxM.id;
+  closeCtx();
+  deleteMemory(id);
 });
 
 /* ===== LOGIN STATES (خطا، تیک، خوش‌آمد) ===== */

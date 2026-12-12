@@ -41,6 +41,8 @@
 <symbol id="i-cal" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></symbol>
 <symbol id="i-popcorn" viewBox="0 0 24 24"><path d="M6 11l1.5 10h9L18 11zM10 11l.6 10M14 11l-.6 10M7 11a2.6 2.6 0 0 1 .8-5 3 3 0 0 1 5.4-1.2 3 3 0 0 1 4.6 2.6A2.6 2.6 0 0 1 17 11"/></symbol>
 <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" style="stroke-width:3"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></symbol>
+<symbol id="i-edit2" viewBox="0 0 24 24"><path d="M4 20h4L18 10l-4-4L4 16zM13 7l4 4"/></symbol>
 </defs></svg>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
@@ -73,8 +75,9 @@
     <header class="topbar">
       <button id="profile-chip" class="chip-user" data-go="profile-page" type="button" aria-label="حساب من"><span id="avatar">؟</span><span id="user-name"></span></button>
       <span id="today" class="today"></span>
-      <button id="menu-btn" class="menu-btn" type="button" aria-label="منو" aria-expanded="false" aria-controls="drawer"><i></i><i></i><i></i></button>
+      <span class="bb-gap" aria-hidden="true"></span>
     </header>
+    <button id="menu-btn" class="menu-btn" type="button" aria-label="منو" aria-expanded="false" aria-controls="drawer"><i></i><i></i><i></i></button>
     <h1>خاطراتی که <span class="hl">برایمان</span> می‌ماند</h1>
     <div class="block"><p class="label">تازه‌ترین</p><div id="latest-memory"></div></div>
     <div class="stats">
@@ -89,7 +92,7 @@
   </section>
 
   <section id="archive-page" class="page">
-    <div class="pagehead"><h2>آرشیو</h2></div>
+    <div class="pagehead"><h2>خاطرات</h2></div>
     <label class="sr" for="memory-search">جست‌وجو</label>
     <input id="memory-search" type="search" placeholder="جست‌وجو در خاطرات و نامه‌ها...">
     <div id="timeline"></div>
@@ -137,18 +140,36 @@
 
   <section id="profile-page" class="page">
     <div class="pagehead"><h2>پروفایل من</h2></div>
-    <div class="panel">
-      <div id="profile-view">
-        <div class="me"><span class="av lg">؟</span><div><b id="profile-name"></b><small id="account-info"></small></div></div>
-        <button id="edit-profile" class="btn ghost" type="button">ویرایش نام</button>
+    <div id="profile-view">
+      <div class="pf-hero" id="pf-hero">
+        <div class="pf-cover"></div>
+        <span class="av xl" id="pf-av">؟</span>
+        <b id="profile-name" class="pf-name"></b>
+        <small id="account-info" class="pf-mail"></small>
+        <p id="pf-bio" class="pf-bio"></p>
+        <div id="pf-chips" class="pf-chips"></div>
+        <div class="pf-stats"><div><b id="pf-n1">۰</b><span>خاطره‌های من</span></div><div><b id="pf-n2">۰</b><span>نامه‌های من</span></div><div><b id="pf-n3">۰</b><span>روز با هم</span></div></div>
+        <button id="edit-profile" class="btn" type="button">ویرایش پروفایل</button>
       </div>
-      <div id="profile-edit" hidden>
-        <label for="first-name">نام</label>
-        <input id="first-name" type="text" autocomplete="given-name">
-        <label for="last-name">نام خانوادگی</label>
-        <input id="last-name" type="text" autocomplete="family-name">
-        <div class="btns"><button id="save-profile" class="btn" type="button">ذخیره</button><button id="cancel-profile" class="btn ghost" type="button">انصراف</button></div>
-      </div>
+      <div class="panel" id="pf-info"></div>
+    </div>
+    <div class="panel" id="profile-edit" hidden>
+      <h3 class="ptitle">ویرایش پروفایل</h3>
+      <label for="first-name">نام</label>
+      <input id="first-name" type="text" autocomplete="given-name">
+      <label for="last-name">نام خانوادگی</label>
+      <input id="last-name" type="text" autocomplete="family-name">
+      <label for="pf-bio-in">بیو</label>
+      <textarea id="pf-bio-in" rows="3" maxlength="140" placeholder="چند کلمه دربارهٔ خودت…"></textarea>
+      <label>تاریخ تولد</label>
+      <input id="pf-birth" type="hidden"><button class="dp" type="button" data-for="pf-birth"><span class="dp-t"></span><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg></button>
+      <label for="pf-city">شهر</label>
+      <input id="pf-city" type="text" placeholder="مثلاً کرمانشاه">
+      <label for="pf-fav">چیزی که دوستش دارم</label>
+      <input id="pf-fav" type="text" placeholder="یه آهنگ، فیلم یا غذای محبوب">
+      <p class="label" style="margin-top:16px">رنگ من</p>
+      <div class="swatches" id="pf-sw"></div>
+      <div class="btns"><button id="save-profile" class="btn" type="button">ذخیره</button><button id="cancel-profile" class="btn ghost" type="button">انصراف</button></div>
     </div>
     <div class="panel">
       <h3 class="ptitle">تاریخ‌های ما</h3>
@@ -260,7 +281,7 @@
 
 <nav class="nav" aria-label="ناوبری اصلی">
   <button class="nav-item active" data-page="home-page" type="button" aria-label="خانه"><svg aria-hidden="true"><use href="#i-home"/></svg><span>خانه</span></button>
-  <button class="nav-item" data-page="archive-page" type="button" aria-label="آرشیو"><svg aria-hidden="true"><use href="#i-box"/></svg><span>آرشیو</span></button>
+  <button class="nav-item" data-page="archive-page" type="button" aria-label="خاطرات"><svg aria-hidden="true"><use href="#i-box"/></svg><span>خاطرات</span></button>
   <button class="nav-item" data-page="add-page" type="button" aria-label="خاطرهٔ جدید"><svg aria-hidden="true"><use href="#i-plus"/></svg><span>ثبت</span></button>
   <button class="nav-item" data-page="letters-page" type="button" aria-label="نامه‌ها"><svg aria-hidden="true"><use href="#i-mail"/></svg><span>نامه‌ها</span></button>
   <button class="nav-item" data-page="favorites-page" type="button" aria-label="علاقه‌مندی"><svg aria-hidden="true"><use href="#i-heart"/></svg><span>علاقه‌مندی</span></button>
@@ -296,6 +317,11 @@
   <div class="dp-nav"><button id="dp-py" class="ibtn" type="button" aria-label="سال قبل">→</button><b id="dp-year"></b><button id="dp-ny" class="ibtn" type="button" aria-label="سال بعد">←</button></div>
   <div class="dp-grid" id="dp-grid"></div>
   <div class="dp-foot"><button id="dp-today" class="btn small" type="button">امروز</button><button id="dp-close" class="btn ghost" type="button">بستن</button></div>
+</div></div>
+<div id="ctx" role="dialog" aria-label="گزینه‌ها"><div id="ctx-card"></div><div class="cmenu2">
+  <button id="ctx-edit" type="button"><span>ویرایش</span><svg class="ic" aria-hidden="true"><use href="#i-edit2"/></svg></button>
+  <button id="ctx-fav" type="button"><span>علاقه‌مندی</span><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg></button>
+  <button id="ctx-del" class="danger" type="button"><span>حذف</span><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button>
 </div></div>
 <div id="welcome" role="dialog" aria-label="پیام برای دیانا">
   <div class="w-inner">

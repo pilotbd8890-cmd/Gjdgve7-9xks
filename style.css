@@ -497,3 +497,44 @@ button.ticket{align-items:center;gap:12px;padding:12px;border-radius:20px;border
 .topbar{position:sticky;top:max(8px,env(safe-area-inset-top));z-index:20}
 .topbar::before{content:"";position:absolute;z-index:-1;inset:-14px -16px -10px;pointer-events:none;background:linear-gradient(var(--bg) 45%,transparent)}
 body.menu-open .topbar{z-index:40}
+
+/* ---- منوی لمس طولانی ---- */
+.card,.letter{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#ctx{position:fixed;inset:0;z-index:52;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+#ctx.show{display:flex}
+#ctx-card{width:100%;max-width:440px;transform:scale(1.03);animation:ctxIn .45s cubic-bezier(.2,1.3,.3,1)}
+#ctx-card>*{margin:0;pointer-events:none}
+@keyframes ctxIn{from{transform:scale(.9);opacity:0}}
+.cmenu2{width:min(280px,100%);overflow:hidden;background:color-mix(in srgb,var(--sf2) 88%,transparent);border:1px solid rgba(255,255,255,.12);border-radius:18px;animation:menuIn2 .45s cubic-bezier(.2,1.3,.3,1) both}
+@keyframes menuIn2{from{transform:scale(.85) translateY(-8px);opacity:0}}
+.cmenu2 button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:50px;padding:0 16px;color:var(--tx);font:500 15px "Vazirmatn",sans-serif;background:none;border:0;border-top:1px solid var(--line);cursor:pointer}
+.cmenu2 button:first-child{border-top:0}
+.cmenu2 button:active{background:var(--line)}
+.cmenu2 .danger{color:var(--err)}
+.cmenu2 .ic{width:20px;height:20px}
+/* ---- پروفایل من ---- */
+.pf-hero{position:relative;overflow:hidden;margin-bottom:12px;padding:0 16px 20px;text-align:center;background:var(--sf);border:1px solid var(--line);border-radius:26px}
+.pf-cover{height:96px;margin:0 -16px;background:radial-gradient(80% 140% at 80% 0,color-mix(in srgb,var(--pc,var(--ac)) 70%,transparent),transparent 70%),radial-gradient(70% 120% at 10% 10%,rgba(124,92,255,.4),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.04),transparent)}
+.pf-hero .av.xl{width:92px;height:92px;margin:-46px auto 8px;font-size:2.25rem;background:var(--pc,var(--ac));box-shadow:0 0 0 5px var(--sf),0 0 0 7px color-mix(in srgb,var(--pc,var(--ac)) 70%,transparent),0 12px 30px -8px var(--pc,var(--ac))}
+.pf-name{display:block;font-size:1.375rem;font-weight:800}
+.pf-mail{display:block;color:var(--tx3);font-size:12px;word-break:break-all}
+.pf-bio{margin:10px 0 0;color:var(--tx);font-size:15px;line-height:1.9;white-space:pre-wrap}
+.pf-bio.empty-bio{color:var(--tx3)}
+.pf-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+.pchip{padding:2px 12px;font-size:13px;color:color-mix(in srgb,var(--pc,var(--ac)) 60%,var(--tx));background:color-mix(in srgb,var(--pc,var(--ac)) 16%,transparent);border:1px solid color-mix(in srgb,var(--pc,var(--ac)) 30%,transparent);border-radius:99px}
+.pf-stats{display:flex;margin:16px 0 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pf-stats div{flex:1;padding:10px 0}
+.pf-stats div+div{border-inline-start:1px solid var(--line)}
+.pf-stats b{display:block;font-size:1.25rem;font-weight:800}
+.pf-stats span{color:var(--tx2);font-size:12px}
+.pf-hero .btn{width:100%;margin-top:16px}
+.pf-info .kv b{text-align:left;font-weight:500}
+
+/* ---- منوی ☰ بالای نام، نگه‌داشتن روان‌تر ---- */
+.menu-btn{position:fixed;top:max(8px,env(safe-area-inset-top));left:max(16px,calc(50% - 224px));z-index:41}
+.bb-gap{flex:none;width:44px;height:44px}
+body.menu-open .topbar{z-index:20}
+.card.pressing,.letter.pressing{transform:scale(.96);transition:transform .42s cubic-bezier(.2,.9,.2,1)}
+#ctx{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);background:rgba(0,0,0,.5)}
+#ctx.show{animation:ctxFade .22s ease-out both}
+@keyframes ctxFade{from{opacity:0}}
