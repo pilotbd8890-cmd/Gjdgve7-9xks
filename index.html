@@ -43,6 +43,7 @@
 <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" style="stroke-width:3"/></symbol>
 <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></symbol>
 <symbol id="i-edit2" viewBox="0 0 24 24"><path d="M4 20h4L18 10l-4-4L4 16zM13 7l4 4"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
 </defs></svg>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
@@ -202,6 +203,7 @@
     </div>
     <div class="mv-sky"><svg id="mv-sky-svg" viewBox="0 0 320 150" role="img" aria-label="آسمان فیلم‌های ما"></svg><p id="mv-sky-cap" class="sky-cap"></p></div>
     <button class="btn" data-go="movie-add-page" type="button">افزودن فیلم</button>
+    <button class="btn ghost" data-go="watch-page" type="button">تماشای همزمان</button>
     <div id="mv-hero"></div>
     <div class="seg mv-tabs" id="mv-tabs"><button data-tab="todo" class="on" type="button">می‌خوایم ببینیم</button><button data-tab="seen" type="button">دیدیم</button></div>
     <div id="mv-list"></div>
@@ -286,6 +288,22 @@
     </div>
   </section>
 
+  <section id="watch-page" class="page">
+    <div class="pagehead"><h2>تماشای همزمان</h2><button class="ibtn" data-go="movies-page" type="button" aria-label="بازگشت"><svg class="ic"><use href="#i-back"/></svg></button></div>
+    <div class="watch-stage" id="w-stage">
+      <div id="w-player"></div>
+      <p id="w-empty" class="w-empty">لینک یه فیلم رو بذار تا با هم ببینیم ♡</p>
+      <button id="w-start" class="pill" type="button" hidden>برای شروع پخش بزن</button>
+    </div>
+    <p id="w-status" class="w-status"></p>
+    <form id="w-form">
+      <label class="sr" for="w-url">لینک فیلم</label>
+      <input id="w-url" type="url" inputmode="url" placeholder="لینک یوتیوب یا فایل mp4 / webm">
+      <button class="btn" type="submit">بارگذاری برای هر دو نفر</button>
+    </form>
+    <p class="hint" style="margin-top:16px">لینک باید یوتیوب یا <b>مستقیمِ فایل</b> (با https و پایان .mp4 یا .webm) باشه. هر دو نفر هم‌زمان این صفحه رو باز کنید و یه بار «شروع پخش» رو بزنید.</p>
+  </section>
+
   <section id="backup-page" class="page">
     <div class="pagehead"><h2>پشتیبان‌گیری</h2></div>
     <div class="panel">
@@ -311,6 +329,7 @@
     <button class="sheet-item" data-go="backup-page" type="button"><svg class="ic"><use href="#i-save"/></svg>پشتیبان‌گیری</button>
     <button class="sheet-item" data-go="ideas-page" type="button"><svg class="ic"><use href="#i-bulb"/></svg>صندوق پیشنهادات</button>
     <button class="sheet-item" data-go="movies-page" type="button"><svg class="ic"><use href="#i-film"/></svg>پلی‌لیست فیلم‌ها</button>
+    <button class="sheet-item" data-go="watch-page" type="button"><svg class="ic"><use href="#i-play"/></svg>تماشای همزمان</button>
     <div class="sheet-item sheet-row"><span>ظاهر</span><div class="seg" id="theme-seg"><button data-t="dark" type="button">تیره</button><button data-t="light" type="button">روشن</button><button data-t="auto" type="button">خودکار</button></div></div>
   <button id="logout-btn" class="sheet-item danger" type="button"><svg class="ic"><use href="#i-out"/></svg>خروج از حساب</button>
   </aside>

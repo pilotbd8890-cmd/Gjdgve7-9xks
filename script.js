@@ -18,8 +18,10 @@ function showPage(pageId) {
     p.classList.toggle("active", p.id === pageId));
   document.querySelectorAll(".nav-item").forEach((b) =>
     b.classList.toggle("active", b.dataset.page === pageId));
-  document.body.classList.toggle("sky-on", ["movies-page", "movie-page", "movie-add-page"].indexOf(pageId) >= 0);
-  if (pageId === "movies-page" && ["movies-page", "movie-page", "movie-add-page"].indexOf(prevPage) < 0) playMvIntro();
+  document.body.classList.toggle("sky-on", ["movies-page", "movie-page", "movie-add-page", "watch-page"].indexOf(pageId) >= 0);
+  if (pageId === "watch-page") startWatch();
+  else if (prevPage === "watch-page") stopWatch();
+  if (pageId === "movies-page" && ["movies-page", "movie-page", "movie-add-page", "watch-page"].indexOf(prevPage) < 0) playMvIntro();
   if ((pageId === "archive-page" || pageId === "letters-page") && !localStorage.getItem("lp_hint")) {
     try { localStorage.setItem("lp_hint", "1"); } catch (e) {}
     setTimeout(() => showToast("برای گزینه‌ها، خاطره یا نامه را نگه دار", 4500), 700);
@@ -1518,6 +1520,178 @@ document.getElementById("ctx-del").addEventListener("click", () => {
   const id = ctxM.id;
   closeCtx();
   deleteMemory(id);
+});
+
+/* ===== WATCH TOGETHER (تماشای همزمان) ===== */
+let wTimer = null, wPlayer = null, wState = null, wRow = null, wApplying = false, wRev = 0, wSrcUrl = "", wLastT = 0, wLastAt = 0, wLT = null;
+function ytId(u) {
+  const m = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/);
+  return m ? m[1] : "";
+}
+function parseSource(u) {
+  u = u.trim();
+  const y = ytId(u);
+  if (y) return { kind: "yt", id: y, url: "https://youtu.be/" + y };
+  if (/^https:\/\/\S+\.(mp4|webm|ogv|m4v)(\?\S*)?$/i.test(u)) return { kind: "file", url: u };
+  return null;
+}
+function wSet(msg, ok) {
+  const e = document.getElementById("w-status");
+  e.textContent = msg;
+  e.classList.toggle("ok", !!ok);
+}
+function wGuard(fn) {
+  wApplying = true;
+  try { fn(); } catch (e) {}
+  setTimeout(() => { wApplying = false; }, 900);
+}
+function loadYT(cb) {
+  if (window.YT && window.YT.Player) { cb(); return; }
+  window.onYouTubeIframeAPIReady = cb;
+  if (!document.getElementById("yt-api")) {
+    const s = document.createElement("script");
+    s.id = "yt-api";
+    s.src = "https://www.youtube.com/iframe_api";
+    s.onerror = () => wSet("بارگذاری یوتیوب ممکن نشد. اینترنت را چک کن.");
+    document.head.append(s);
+  }
+}
+function mountSource(src, after) {
+  const box = document.getElementById("w-player");
+  box.textContent = "";
+  wPlayer = null;
+  wSrcUrl = src.url;
+  wLastAt = 0;
+  document.getElementById("w-empty").hidden = true;
+  if (src.kind === "file") {
+    const v = document.createElement("video");
+    v.src = src.url;
+    v.controls = true;
+    v.preload = "metadata";
+    v.setAttribute("playsinline", "");
+    box.append(v);
+    v.addEventListener("play", () => wLocal(true));
+    v.addEventListener("pause", () => wLocal(false));
+    v.addEventListener("seeked", () => wLocal(null));
+    v.addEventListener("error", () => wSet("این لینک پخش نشد. لینک مستقیمِ فایل یا یوتیوب لازمه."));
+    wPlayer = {
+      ready: true,
+      getTime: () => v.currentTime || 0,
+      isPlaying: () => !v.paused && !v.ended,
+      play: () => { const r = v.play(); if (r && r.catch) r.catch(() => { document.getElementById("w-start").hidden = false; }); },
+      pause: () => v.pause(),
+      seek: (t) => { v.currentTime = Math.max(0, t); }
+    };
+    if (after) after();
+  } else {
+    const host = document.createElement("div");
+    host.id = "yt-host";
+    box.append(host);
+    loadYT(() => {
+      const p = new window.YT.Player("yt-host", {
+        videoId: src.id,
+        playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
+        events: {
+          onReady: () => { wPlayer.ready = true; if (after) after(); },
+          onStateChange: (e) => { if (e.data === 1) wLocal(true); else if (e.data === 2) wLocal(false); }
+        }
+      });
+      wPlayer = {
+        ready: false,
+        yt: true,
+        getTime: () => (p.getCurrentTime ? p.getCurrentTime() : 0) || 0,
+        isPlaying: () => !!p.getPlayerState && p.getPlayerState() === 1,
+        play: () => p.playVideo(),
+        pause: () => p.pauseVideo(),
+        seek: (t) => p.seekTo(Math.max(0, t), true)
+      };
+    });
+  }
+}
+function wLocal(playing) {
+  if (wApplying || !wPlayer || !wPlayer.ready) return;
+  clearTimeout(wLT);
+  wLT = setTimeout(() => wPush(playing === null ? wPlayer.isPlaying() : playing), 250);
+}
+async function wPush(playing, src, pos) {
+  const base = src || wState || {};
+  const st = { kind: base.kind, id: base.id, url: base.url, playing: !!playing, pos: pos !== undefined ? pos : (wPlayer ? wPlayer.getTime() : 0), at: Date.now(), by: currentUser.id, rev: ++wRev };
+  wState = st;
+  const content = JSON.stringify(st);
+  if (wRow) {
+    const { error } = await sb.from("memories").update({ content: content }).eq("id", wRow.id);
+    if (error) showToast("همگام نشد: " + error.message, 4000);
+  } else {
+    const { data, error } = await sb.from("memories").insert({ title: "watch", content: content, memory_date: todayValue(), created_by: currentUser.id, kind: "watch" }).select().single();
+    if (error) showToast("همگام نشد: " + error.message, 4000);
+    else wRow = data;
+  }
+}
+function wApply(st) {
+  const p = wPlayer;
+  if (!p || !p.ready) return;
+  const exp = st.playing ? st.pos + (Date.now() - st.at) / 1000 : st.pos;
+  wLastAt = 0;
+  wGuard(() => {
+    if (Math.abs(p.getTime() - exp) > 2) p.seek(exp);
+    if (st.playing && !p.isPlaying()) p.play();
+    else if (!st.playing && p.isPlaying()) p.pause();
+  });
+}
+async function wTick() {
+  if (!currentUser) return;
+  const { data } = await sb.from("memories").select("*").eq("kind", "watch");
+  const list = (data || []).filter((r) => r.kind === "watch").map((r) => {
+    let s = null;
+    try { s = JSON.parse(r.content); } catch (e) {}
+    return { r: r, s: s };
+  }).filter((x) => x.s && x.s.url).sort((a, b) => b.s.at - a.s.at);
+  if (!list.length) { wSet("هنوز لینکی نگذاشتید. اولین نفر باش ♡"); return; }
+  wRow = list[0].r;
+  const st = list[0].s;
+  const mine = st.by === currentUser.id;
+  if (!wPlayer || wSrcUrl !== st.url) {
+    wState = st;
+    mountSource(st, () => { if (!mine) wApply(st); });
+    if (!mine) showToast("همراهت یه فیلم گذاشت ♡");
+    return;
+  }
+  if (!mine) { wState = st; wApply(st); }
+  else if (wPlayer.yt && wPlayer.ready && !wApplying) {
+    const t = wPlayer.getTime(), now = Date.now();
+    if (wLastAt) {
+      const exp = wLastT + (wPlayer.isPlaying() ? (now - wLastAt) / 1000 : 0);
+      if (Math.abs(t - exp) > 2.5) wLocal(null);
+    }
+    wLastT = t;
+    wLastAt = now;
+  }
+  wSet(mine ? "همگام ✓" : "همگام با " + partnerInfo().name + " ✓", true);
+}
+function startWatch() {
+  clearInterval(wTimer);
+  wTick();
+  wTimer = setInterval(wTick, 1500);
+}
+function stopWatch() {
+  clearInterval(wTimer);
+  wTimer = null;
+  if (wPlayer && wPlayer.ready) wGuard(() => wPlayer.pause());
+}
+document.getElementById("w-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const src = parseSource(document.getElementById("w-url").value);
+  if (!src) {
+    showToast("لینک باید یوتیوب یا مستقیمِ فایل mp4/webm (با https) باشه", 4500);
+    return;
+  }
+  mountSource(src, () => wPush(false, src, 0));
+  document.getElementById("w-url").value = "";
+  buzz([10, 30, 10]);
+});
+document.getElementById("w-start").addEventListener("click", () => {
+  document.getElementById("w-start").hidden = true;
+  if (wState) wApply(wState);
 });
 
 /* ===== LOGIN STATES (خطا، تیک، خوش‌آمد) ===== */
