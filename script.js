@@ -336,6 +336,7 @@ function createParticles() {
 
 /* ===== INITIALIZATION ===== */
 document.getElementById("memory-search").addEventListener("input", renderMemories);
+document.getElementById("letter-search").addEventListener("input", renderLetters);
 document.getElementById("memory-date").value = todayValue();
 document.getElementById("meet-date").value = getDates().meet || "";
 document.getElementById("anniv-date").value = getDates().anniversary || "";
@@ -383,7 +384,7 @@ function renderProfile() {
   const name = full || (currentUser.email || "").split("@")[0];
   const initial = name.charAt(0).toUpperCase() || "؟";
   document.getElementById("avatar").textContent = initial;
-  document.querySelectorAll(".av").forEach((a) => { a.textContent = initial; });
+  document.querySelectorAll(".av:not(#partner-card .av)").forEach((a) => { a.textContent = initial; });
   ["user-name", "profile-name", "user-name2"].forEach((id) => { document.getElementById(id).textContent = name; });
   ["account-info", "account-info2"].forEach((id) => { document.getElementById(id).textContent = currentUser.email; });
   document.getElementById("first-name").value = m.first_name || "";
@@ -407,7 +408,8 @@ document.getElementById("save-profile").addEventListener("click", async () => {
     birth: document.getElementById("pf-birth").value,
     city: document.getElementById("pf-city").value.trim(),
     fav: document.getElementById("pf-fav").value.trim(),
-    color: swColor("pf-sw")
+    color: swColor("pf-sw"),
+    name: (document.getElementById("first-name").value.trim() + " " + document.getElementById("last-name").value.trim()).trim()
   };
   const res = profRow
     ? await sb.from("memories").update({ content: JSON.stringify(extras) }).eq("id", profRow.id).select().single()
@@ -481,9 +483,11 @@ function renderLetters() {
   updateUnread();
   const box = document.getElementById("letters-list");
   box.textContent = "";
-  const list = getMemories().filter((m) => m.kind === "letter").sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const q = document.getElementById("letter-search").value.trim();
+  const all = getMemories().filter((m) => m.kind === "letter");
+  const list = all.filter((m) => !q || (m.title + " " + m.content).includes(q)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   if (!list.length) {
-    box.append(h("p", "empty", "هنوز نامه‌ای نیست. اولین نامه را بنویس."));
+    box.append(h("p", "empty", q && all.length ? "نامه‌ای پیدا نشد." : "هنوز نامه‌ای نیست. اولین نامه را بنویس."));
     return;
   }
   list.forEach((m) => box.append(makeLetter(m)));
@@ -928,9 +932,14 @@ async function refreshPartner() {
   if (!currentUser) return;
   const { data } = await sb.from("memories").select("*").eq("kind", "presence");
   const rows = (data || []).filter((r) => r.kind === "presence");
+  const stamp = (r) => { const t = presMeta(r).t; return new Date(t || r.updated_at || r.created_at || 0).getTime(); };
+  rows.sort((a, b) => stamp(b) - stamp(a));
   presOther = rows.find((r) => r.created_by !== currentUser.id) || null;
-  const mine = rows.find((r) => r.created_by === currentUser.id);
-  if (mine) presMine = mine;
+  const mine = rows.filter((r) => r.created_by === currentUser.id);
+  if (mine.length) {
+    presMine = mine[0];
+    mine.slice(1).forEach((r) => { sb.from("memories").delete().eq("id", r.id); });
+  }
   renderPartner();
 }
 function agoText(iso) {
@@ -940,21 +949,74 @@ function agoText(iso) {
   if (min < 1440) return faNum(Math.floor(min / 60)) + " ساعت پیش";
   return faDate(iso.slice(0, 10));
 }
+function partnerInfo() {
+  const pm = presOther ? presMeta(presOther) : {};
+  const pr = profRows.find((r) => r.created_by !== (currentUser && currentUser.id));
+  let pp = {};
+  try { pp = pr ? JSON.parse(pr.content) || {} : {}; } catch (e) {}
+  return { name: pp.name || pm.name || "همراهم", p: pp, pm: pm, id: (presOther && presOther.created_by) || (pr && pr.created_by) || null };
+}
+function partnerStatus(pm) {
+  if (pm && pm.show === false) return { text: "آخرین بازدید پنهان است", online: false };
+  if (pm && pm.t) { const s = agoText(pm.t); return { text: s, online: s === "آنلاین" }; }
+  return { text: "هنوز وارد نشده", online: false };
+}
 function renderPartner() {
   const box = document.getElementById("partner-card");
   box.textContent = "";
-  const m = presOther ? presMeta(presOther) : null;
-  const name = (m && m.name) || "همراهم";
-  let status = "هنوز وارد نشده";
-  let online = false;
-  if (m && m.show === false) status = "آخرین بازدید پنهان است";
-  else if (m && m.t) { status = agoText(m.t); online = status === "آنلاین"; }
-  const card = h("div", "partner" + (online ? " online" : ""));
+  const pi = partnerInfo();
+  const st = partnerStatus(presOther ? pi.pm : null);
+  const card = h("button", "partner" + (st.online ? " online" : ""));
+  card.type = "button";
   const info = h("div");
-  info.append(h("b", "", name), h("small", online ? "on" : "", status));
-  card.append(h("span", "av", name.charAt(0).toUpperCase()), info);
+  info.append(h("b", "", pi.name), h("small", st.online ? "on" : "", st.text));
+  card.append(h("span", "av", pi.name.charAt(0).toUpperCase()), info);
+  card.addEventListener("click", openPartner);
   box.append(card);
   document.getElementById("show-seen").checked = !presMine || presMeta(presMine).show !== false;
+  if (document.getElementById("partner-page").classList.contains("active")) renderPartnerPage();
+}
+async function reloadProfiles() {
+  const { data } = await sb.from("memories").select("*").eq("kind", "profile");
+  if (data) profRows = data.filter((r) => r.kind === "profile");
+}
+function renderPartnerPage() {
+  const pi = partnerInfo();
+  const p = pi.p;
+  const st = partnerStatus(presOther ? pi.pm : null);
+  document.getElementById("tg-hero").style.setProperty("--pc", p.color || "var(--ac)");
+  document.getElementById("tg-av").textContent = pi.name.charAt(0).toUpperCase();
+  document.getElementById("tg-name").textContent = pi.name;
+  const se = document.getElementById("tg-status");
+  se.textContent = st.text;
+  se.classList.toggle("on", st.online);
+  const info = document.getElementById("tg-info");
+  info.textContent = "";
+  function row(v, label) {
+    const r = h("div", "tgi");
+    r.append(h("b", "", v), h("small", "", label));
+    info.append(r);
+  }
+  if (p.bio) row(p.bio, "بیو");
+  if (p.birth) {
+    const left = daysUntilAnniversary(p.birth);
+    row(faDate(p.birth) + " (" + faNum(ageOf(p.birth)) + " ساله)" + (left === 0 ? " · امروز تولدشه!" : left !== null ? " · " + faNum(left) + " روز تا تولد بعدی" : ""), "تاریخ تولد");
+  }
+  if (p.city) row(p.city, "شهر");
+  if (p.fav) row(p.fav, "چیزی که دوستش دارد");
+  if (!info.childElementCount) info.append(h("p", "muted", "هنوز اطلاعاتی ثبت نکرده."));
+  const id = pi.id;
+  const mem = id ? getMemories().filter((m) => m.by === id) : [];
+  document.getElementById("tg-n1").textContent = faNum(mem.filter((m) => m.kind !== "letter").length);
+  document.getElementById("tg-n2").textContent = faNum(mem.filter((m) => m.kind === "letter").length);
+  document.getElementById("tg-n3").textContent = faNum(id ? moviesCache.filter((m) => m.by === id).length : 0);
+}
+async function openPartner() {
+  renderPartnerPage();
+  showPage("partner-page");
+  buzz(8);
+  await Promise.all([refreshPartner(), reloadProfiles()]);
+  renderPartnerPage();
 }
 document.getElementById("show-seen").addEventListener("change", async (e) => {
   if (!presMine) await pingPresence(true);
@@ -972,7 +1034,7 @@ document.getElementById("show-seen").addEventListener("change", async (e) => {
 });
 function startPresence() {
   clearInterval(presTimer);
-  pingPresence(true).then(refreshPartner);
+  refreshPartner().then(() => pingPresence(true)).then(refreshPartner);
   presTimer = setInterval(() => {
     if (!document.hidden) { pingPresence(); refreshPartner(); }
   }, 60000);

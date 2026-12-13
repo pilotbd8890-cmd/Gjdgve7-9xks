@@ -58,7 +58,7 @@ label{display:block;margin:16px 0 6px;color:var(--tx2);font-size:13px;font-weigh
 .neon input,.neon textarea{display:block;width:100%;min-height:48px;padding:12px 14px;background:var(--sf);border:1px solid var(--line);border-radius:var(--r1);color:var(--tx);font:inherit;color-scheme:dark;transition:border-color .2s,box-shadow .2s}
 .neon input::placeholder,.neon textarea::placeholder{color:var(--tx3)}
 .neon input:focus,.neon textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px rgba(255,111,168,.2),0 0 18px rgba(255,111,168,.25)}
-.neon:has(#memory-search){margin:8px 0 20px}
+.neon:has(#memory-search),.neon:has(#letter-search){margin:8px 0 20px}
 .btn{min-height:48px;margin-top:24px;padding:0 24px;background:var(--ac);color:var(--on-ac);border:0;border-radius:99px;font:700 15px "Vazirmatn",sans-serif;cursor:pointer;transition:transform .15s}
 .btn:active{transform:scale(.97)}
 .btn.small{min-height:44px;margin-top:12px;background:var(--sf2);color:var(--tx);font-weight:500}
@@ -538,3 +538,21 @@ body.menu-open .topbar{z-index:20}
 #ctx{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);background:rgba(0,0,0,.5)}
 #ctx.show{animation:ctxFade .22s ease-out both}
 @keyframes ctxFade{from{opacity:0}}
+
+/* ---- کارت همراه و پروفایل او (سبک تلگرام) ---- */
+button.partner{width:100%;font:inherit;color:inherit;text-align:right;cursor:pointer;transition:transform .3s cubic-bezier(.3,1.6,.4,1)}
+button.partner:active{transform:scale(.97)}
+.tg-hero{position:relative;overflow:hidden;margin-bottom:12px;padding:0 16px 18px;text-align:center;background:var(--sf);border:1px solid var(--line);border-radius:26px}
+.tg-cover{height:120px;margin:0 -16px;background:radial-gradient(90% 150% at 80% 0,color-mix(in srgb,var(--pc,var(--ac)) 75%,transparent),transparent 70%),radial-gradient(70% 120% at 5% 0,rgba(124,92,255,.45),transparent 70%)}
+.pav{display:grid;place-items:center;width:104px;height:104px;margin:-52px auto 8px;color:var(--on-ac);font-size:2.5rem;font-weight:800;background:var(--pc,var(--ac));border-radius:50%;box-shadow:0 0 0 5px var(--sf),0 0 0 7px color-mix(in srgb,var(--pc,var(--ac)) 70%,transparent),0 12px 30px -8px var(--pc,var(--ac))}
+.tg-name{display:block;font-size:1.5rem;font-weight:800}
+.tg-status{display:block;color:var(--tx3);font-size:14px}
+.tg-status.on{color:var(--ac)}
+.tg-actions{display:flex;gap:10px;margin-top:16px}
+.tg-actions button{display:flex;flex:1;flex-direction:column;align-items:center;gap:4px;padding:10px 0;color:var(--tx);font:500 12px "Vazirmatn",sans-serif;background:color-mix(in srgb,var(--pc,var(--ac)) 14%,var(--sf2));border:1px solid var(--line);border-radius:16px;cursor:pointer;transition:transform .3s cubic-bezier(.3,1.6,.4,1)}
+.tg-actions button:active{transform:scale(.93)}
+.tg-actions .ic{width:22px;height:22px;color:var(--pc,var(--ac))}
+.tgi{padding:10px 0;border-top:1px solid var(--line)}
+.tgi:first-child{border-top:0;padding-top:0}
+.tgi b{display:block;font-size:15px;font-weight:500;white-space:pre-wrap}
+.tgi small{color:var(--tx3);font-size:12px}

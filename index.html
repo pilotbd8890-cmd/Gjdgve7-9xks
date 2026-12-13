@@ -94,7 +94,7 @@
   <section id="archive-page" class="page">
     <div class="pagehead"><h2>خاطرات</h2></div>
     <label class="sr" for="memory-search">جست‌وجو</label>
-    <input id="memory-search" type="search" placeholder="جست‌وجو در خاطرات و نامه‌ها...">
+    <input id="memory-search" type="search" placeholder="جست‌وجو در خاطرات...">
     <div id="timeline"></div>
   </section>
 
@@ -122,6 +122,8 @@
 
   <section id="letters-page" class="page">
     <div class="pagehead"><h2>نامه‌ها</h2><button class="pill" data-go="write-letter-page" type="button"><svg class="ic"><use href="#i-pen"/></svg>نوشتن نامه</button></div>
+    <label class="sr" for="letter-search">جست‌وجو در نامه‌ها</label>
+    <input id="letter-search" type="search" placeholder="جست‌وجو در نامه‌ها...">
     <div id="letters-list"></div>
   </section>
 
@@ -268,6 +270,20 @@
       <textarea id="idea-text" rows="6" placeholder="مثلاً: یه بخش برای..." required></textarea>
       <button class="btn" type="submit">ارسال پیشنهاد</button>
     </form>
+  </section>
+
+  <section id="partner-page" class="page">
+    <div class="pagehead"><h2>پروفایل</h2><button class="ibtn" data-go="home-page" type="button" aria-label="بازگشت"><svg class="ic"><use href="#i-back"/></svg></button></div>
+    <div class="tg-hero" id="tg-hero">
+      <div class="tg-cover"></div>
+      <span class="pav" id="tg-av">؟</span>
+      <b class="tg-name" id="tg-name"></b>
+      <small class="tg-status" id="tg-status"></small>
+    </div>
+    <div class="panel" id="tg-info"></div>
+    <div class="panel"><h3 class="ptitle">ثبت‌شده توسط او</h3>
+      <div class="pf-stats"><div><b id="tg-n1">۰</b><span>خاطره</span></div><div><b id="tg-n2">۰</b><span>نامه</span></div><div><b id="tg-n3">۰</b><span>فیلم پیشنهادی</span></div></div>
+    </div>
   </section>
 
   <section id="backup-page" class="page">
