@@ -1617,7 +1617,6 @@ async function wPush(playing, src, pos) {
   const base = src || wState || {};
   const st = { kind: base.kind, id: base.id, url: base.url, playing: !!playing, pos: pos !== undefined ? pos : (wPlayer ? wPlayer.getTime() : 0), at: Date.now(), by: currentUser.id, rev: ++wRev };
   wState = st;
-  if (wChan) wChan.send({ type: "broadcast", event: "sync", payload: st });
   const content = JSON.stringify(st);
   if (wRow) {
     const { error } = await sb.from("memories").update({ content: content }).eq("id", wRow.id);
@@ -1669,56 +1668,12 @@ async function wTick() {
   }
   wSet(mine ? "همگام ✓" : "همگام با " + partnerInfo().name + " ✓", true);
 }
-let wChan = null, wRt = 0;
-function wOpenChan() {
-  if (wChan || !sb || !sb.channel) return;
-  wChan = sb.channel("archive-watch", { config: { broadcast: { self: false } } });
-  wChan.on("broadcast", { event: "react" }, (m) => { if (m && m.payload) wFx(m.payload.e, false); });
-  wChan.on("broadcast", { event: "sync" }, (m) => {
-    const st = m && m.payload;
-    if (st && st.by !== currentUser.id && (!wState || st.at > wState.at)) {
-      wState = st;
-      if (wPlayer && wSrcUrl === st.url) wApply(st);
-    }
-  });
-  wChan.subscribe();
-}
-function wCloseChan() {
-  if (wChan) { sb.removeChannel(wChan); wChan = null; }
-}
-function wFx(e, mine) {
-  const box = document.getElementById("w-fx");
-  if (box.childElementCount > 40) return;
-  const s = h("span", "fx" + (mine ? " mine" : ""), e);
-  s.style.left = (mine ? 12 + Math.random() * 28 : 60 + Math.random() * 28) + "%";
-  s.style.setProperty("--dx", (Math.random() * 60 - 30).toFixed(0) + "px");
-  s.style.fontSize = (22 + Math.random() * 14).toFixed(0) + "px";
-  box.append(s);
-  s.addEventListener("animationend", () => s.remove());
-  setTimeout(() => s.remove(), 3200);
-}
-["❤️", "😂", "😮", "😢", "👏"].forEach((e) => {
-  const b = h("button", "", e);
-  b.type = "button";
-  b.setAttribute("aria-label", "واکنش " + e);
-  b.addEventListener("click", () => {
-    const now = Date.now();
-    if (now - wRt < 120) return;
-    wRt = now;
-    wFx(e, true);
-    buzz(8);
-    if (wChan) wChan.send({ type: "broadcast", event: "react", payload: { e: e } });
-  });
-  document.getElementById("w-react").append(b);
-});
 function startWatch() {
-  wOpenChan();
   clearInterval(wTimer);
   wTick();
   wTimer = setInterval(wTick, 1500);
 }
 function stopWatch() {
-  wCloseChan();
   clearInterval(wTimer);
   wTimer = null;
   if (wPlayer && wPlayer.ready) wGuard(() => wPlayer.pause());
