@@ -566,3 +566,11 @@ button.partner:active{transform:scale(.97)}
 .w-status.ok{color:var(--ac)}
 #w-form .btn{width:100%}
 .sheet>:nth-child(8){transition-delay:.51s}
+
+/* ---- واکنش‌های زنده ---- */
+#w-fx{position:absolute;inset:0;z-index:4;overflow:hidden;pointer-events:none}
+.fx{position:absolute;bottom:-10%;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5));animation:fxUp 2.6s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes fxUp{0%{transform:translate(0,0) scale(.6);opacity:0}12%{transform:translate(0,-20px) scale(1.15);opacity:1}100%{transform:translate(var(--dx),-240px) scale(1);opacity:0}}
+.w-react{display:flex;justify-content:center;gap:10px;margin-top:12px}
+.w-react button{width:52px;height:52px;font-size:26px;line-height:1;background:var(--sf);border:1px solid var(--line);border-radius:50%;cursor:pointer;transition:transform .25s cubic-bezier(.3,1.8,.4,1)}
+.w-react button:active{transform:scale(1.25)}
