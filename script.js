@@ -1532,7 +1532,7 @@ function parseSource(u) {
   u = u.trim();
   const y = ytId(u);
   if (y) return { kind: "yt", id: y, url: "https://youtu.be/" + y };
-  if (/^https:\/\/\S+\.(mp4|webm|ogv|m4v)(\?\S*)?$/i.test(u)) return { kind: "file", url: u };
+  if (/^https:\/\/\S+\.(mp4|webm|ogv|m4v|mkv|mov)(\?\S*)?$/i.test(u)) return { kind: "file", url: u };
   return null;
 }
 function wSet(msg, ok) {
@@ -1573,7 +1573,8 @@ function mountSource(src, after) {
     v.addEventListener("play", () => wLocal(true));
     v.addEventListener("pause", () => wLocal(false));
     v.addEventListener("seeked", () => wLocal(null));
-    v.addEventListener("error", () => wSet("این لینک پخش نشد. لینک مستقیمِ فایل یا یوتیوب لازمه."));
+    v.addEventListener("error", () => wSet("این فایل روی این گوشی پخش نشد. شاید فرمتش پشتیبانی نشه (مخصوصاً mkv روی آیفون).", false));
+    v.addEventListener("loadedmetadata", () => wSet("فایل بارگذاری شد.", true));
     wPlayer = {
       ready: true,
       getTime: () => v.currentTime || 0,
