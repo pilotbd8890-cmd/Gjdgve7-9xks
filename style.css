@@ -678,14 +678,7 @@ button.wp:active{transform:scale(.96)}
 .nav-bubble.on{opacity:1}
 
 /* ===== با هم، همین لحظه ===== */
-.tt-sub{margin:-8px 0 16px;color:var(--tx2);font-size:14px}
-.tt-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;margin:0 0 12px;padding:22px 18px;overflow:hidden;text-align:right;color:var(--tx);font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:20px;background:radial-gradient(100% 120% at 100% 0,rgba(255,180,207,.26),transparent 60%),linear-gradient(160deg,#241A3D,#171028);transition:transform .25s cubic-bezier(.3,1.6,.4,1)}
-.tt-music{background:radial-gradient(100% 120% at 100% 0,rgba(160,190,255,.26),transparent 60%),linear-gradient(160deg,#1E1B44,#141030)}
-.tt-card:active{transform:scale(.97)}
-.tt-ic{display:grid;place-items:center;width:44px;height:44px;margin-bottom:8px;color:var(--ac);background:var(--chip-bg);border-radius:14px}
-.tt-ic .ic{width:22px;height:22px}
-.tt-card b{font-size:1.25rem;font-weight:800;text-shadow:0 0 22px rgba(255,180,207,.35)}
-.tt-card small{color:var(--tx2);font-size:13px}
+.tt-sub{margin:-8px 0 8px;color:var(--tx2);font-size:14px}
 .tt-soon{display:flex;flex-direction:column;align-items:center;gap:4px;padding:40px 16px;text-align:center;background:var(--sf);border:1px solid var(--line);border-radius:20px}
 .tt-soon p{margin:0;font-weight:700}
 .tt-soon small{color:var(--tx3)}
@@ -746,3 +739,55 @@ button.wp:active{transform:scale(.96)}
 .mu-pp.on i{width:20px;height:22px;margin:0;border:0;border-inline:6px solid currentColor;background:none}
 .mu-ctl button:active{transform:scale(.9)}
 @media (prefers-reduced-motion:reduce){.mu-aur,.mu-notes i,.mu-disc,.mu-eq i{animation:none!important}}
+
+/* ===== با هم، همین لحظه (بازطراحی) ===== */
+.tw-link{margin:0 0 20px}
+.tw-link svg{display:block;width:100%;height:64px;overflow:visible}
+.tw-line{fill:none;stroke:url(#twLg);stroke-width:2;stroke-linecap:round;stroke-dasharray:3 7;animation:twFlow 1.6s linear infinite}
+.tw-orb.o1{fill:#FFB4CF}.tw-orb.o2{fill:#A8BEFF}
+.tw-orb{filter:drop-shadow(0 0 10px currentColor)}
+.tw-ring{fill:none;stroke-width:1.5;transform-box:fill-box;transform-origin:center;animation:twRing 2.6s ease-out infinite}
+.tw-ring.o1{stroke:#FFB4CF}.tw-ring.o2{stroke:#A8BEFF;animation-delay:-1.3s}
+.tw-dot{fill:#fff;filter:drop-shadow(0 0 6px #fff)}
+.tw-heart path{fill:var(--ac);transform-box:fill-box;transform-origin:center;animation:twBeat 1.8s ease-in-out infinite;filter:drop-shadow(0 0 8px rgba(255,180,207,.7))}
+@keyframes twFlow{to{stroke-dashoffset:-20}}
+@keyframes twRing{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(2.3)}}
+@keyframes twBeat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.1)}}
+.tw-cards{display:grid;gap:16px}
+.tt-card{--mx:50%;--my:0%;--tc:255,180,207;position:relative;display:block;width:100%;padding:0;overflow:hidden;text-align:right;color:var(--tx);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;background:var(--sf);border:1px solid var(--line);border-radius:24px;transition:transform .35s cubic-bezier(.3,1.6,.4,1),border-color .25s,box-shadow .25s;animation:twUp .6s cubic-bezier(.2,.8,.2,1) both}
+.tt-card.tw-music{--tc:168,190,255;animation-delay:.1s}
+.tt-card::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(220px circle at var(--mx) var(--my),rgba(var(--tc),.22),transparent 70%);opacity:.7;transition:opacity .25s}
+.tt-card:active{transform:scale(.97);border-color:rgba(var(--tc),.55);box-shadow:0 0 0 1px rgba(var(--tc),.25),0 14px 34px -12px rgba(var(--tc),.45)}
+.tt-card:active::before{opacity:1}
+@keyframes twUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.tw-art{position:relative;display:block;height:132px;background:linear-gradient(180deg,rgba(var(--tc),.1),transparent)}
+.tw-art svg{display:block;width:100%;height:100%}
+.tw-row{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 18px 18px}
+.tw-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tw-txt b{font-size:1.25rem;font-weight:800;line-height:1.5}
+.tw-txt small{color:var(--tx2);font-size:13px;line-height:1.7}
+.tw-go{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;color:rgb(var(--tc));background:rgba(var(--tc),.14);border:1px solid rgba(var(--tc),.3);transition:transform .35s cubic-bezier(.3,1.6,.4,1),background .25s}
+.tw-go svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tt-card:active .tw-go{transform:translateX(-5px);background:rgba(var(--tc),.28)}
+.tw-tip{margin:20px 0 0;text-align:center;color:var(--tx3);font-size:12px}
+/* تصویر فیلم */
+.tw-screen{fill:#1B1233;stroke:rgba(255,180,207,.7);stroke-width:1.5;filter:drop-shadow(0 0 14px rgba(255,180,207,.45))}
+.tw-beam{fill:rgba(255,180,207,.1)}
+.tw-play{fill:#FFB4CF;transform-box:fill-box;transform-origin:center;animation:twBeat 2.4s ease-in-out infinite}
+.tw-head{fill:#0C0716;stroke:rgba(255,180,207,.35);stroke-width:1.5}
+.tw-star{fill:#fff;animation:twTwk 3s ease-in-out infinite}.tw-star.s2{animation-delay:-1s}.tw-star.s3{animation-delay:-2s}
+@keyframes twTwk{50%{opacity:.25}}
+/* تصویر موزیک */
+.tw-vinyl{transform-box:fill-box;transform-origin:center;animation:twSpin 6s linear infinite}
+.tw-disc{fill:#120B24;stroke:rgba(168,190,255,.5);stroke-width:1.5}
+.tw-groove{fill:none;stroke:rgba(168,190,255,.18);stroke-width:1}
+.tw-label{fill:#A8BEFF;filter:drop-shadow(0 0 10px rgba(168,190,255,.7))}
+.tw-hole{fill:#120B24}
+.tw-shine{fill:rgba(255,255,255,.06)}
+.tw-bars rect{fill:#A8BEFF;transform-box:fill-box;transform-origin:bottom;animation:twBar 1.1s ease-in-out infinite;opacity:.85}
+.tw-bars rect:nth-child(2){animation-delay:-.3s}.tw-bars rect:nth-child(3){animation-delay:-.6s}.tw-bars rect:nth-child(4){animation-delay:-.45s}.tw-bars rect:nth-child(5){animation-delay:-.8s}.tw-bars rect:nth-child(6){animation-delay:-.15s}
+.tw-note{fill:#FFB4CF;font-size:20px;animation:twFloat 3s ease-in-out infinite}.tw-note.n2{animation-delay:-1.5s}
+@keyframes twSpin{to{transform:rotate(360deg)}}
+@keyframes twBar{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+@keyframes twFloat{50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.tw-line,.tw-ring,.tw-heart path,.tw-play,.tw-star,.tw-vinyl,.tw-bars rect,.tw-note,.tt-card{animation:none}.tw-bars rect{transform:scaleY(.6)}.tw-dot{display:none}}

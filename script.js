@@ -576,6 +576,21 @@ document.querySelectorAll("[data-go]").forEach((b) =>
   b.addEventListener("click", () => { setMenu(false); showPage(b.dataset.go); }));
 document.getElementById("w-back").addEventListener("click", () => showPage(watchFrom));
 
+/* ===== با هم: نور دنبال‌کنندهٔ لمس روی کارت‌ها ===== */
+document.querySelectorAll(".tt-card").forEach((card) => {
+  const move = (ev) => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty("--mx", (ev.clientX - r.left) + "px");
+    card.style.setProperty("--my", (ev.clientY - r.top) + "px");
+  };
+  card.addEventListener("pointerdown", move);
+  card.addEventListener("pointermove", move);
+  card.addEventListener("pointerleave", () => {
+    card.style.setProperty("--mx", "50%");
+    card.style.setProperty("--my", "0%");
+  });
+});
+
 /* ===== WELCOME (فقط یک بار) ===== */
 function showWelcome() {
   const w = document.getElementById("welcome");
