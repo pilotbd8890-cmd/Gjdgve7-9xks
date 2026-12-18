@@ -18,7 +18,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&family=Outfit:wght@200;300&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<script>try{var t=localStorage.getItem("theme")||"dark";var d=t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<script>try{if(!localStorage.getItem("themeV2")){localStorage.setItem("theme","auto");localStorage.setItem("themeV2","1")}var t=localStorage.getItem("theme")||"auto";var d=t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.querySelector("meta[name=theme-color]").content=d?"#141218":"#FBF8FF"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 </head>
 <body class="logged-out">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -44,6 +44,8 @@
 <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></symbol>
 <symbol id="i-edit2" viewBox="0 0 24 24"><path d="M4 20h4L18 10l-4-4L4 16zM13 7l4 4"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+<symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></symbol>
+<symbol id="i-duo" viewBox="0 0 24 24"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></symbol>
 </defs></svg>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
@@ -288,20 +290,68 @@
     </div>
   </section>
 
+  <section id="together-page" class="page">
+    <div class="pagehead"><h2>با هم، همین لحظه</h2></div>
+    <p class="tt-sub">هر کاری که بخوایم، دقیقاً هم‌زمان و کنار هم ♡</p>
+    <button class="tt-card" data-go="watch-page" type="button">
+      <span class="tt-ic"><svg class="ic" aria-hidden="true"><use href="#i-film"/></svg></span>
+      <b>فیلم دیدن</b><small>یه لینک بذاریم و با هم تماشا کنیم</small>
+    </button>
+    <button class="tt-card tt-music" data-go="music-page" type="button">
+      <span class="tt-ic"><svg class="ic" aria-hidden="true"><use href="#i-music"/></svg></span>
+      <b>موزیک گوش دادن</b><small>یه آهنگ پخش کنیم و با هم گوش بدیم</small>
+    </button>
+  </section>
+  <section id="music-page" class="page">
+    <div class="pagehead"><h2>گوش دادن هم‌زمان</h2><button class="ibtn" data-go="together-page" type="button" aria-label="بازگشت"><svg class="ic"><use href="#i-back"/></svg></button></div>
+    <div class="w-slot" data-s="people"></div>
+    <div class="mu-stage" id="mu-stage">
+      <i class="mu-aur a1"></i><i class="mu-aur a2"></i>
+      <div class="mu-notes" aria-hidden="true"><i>♪</i><i>♫</i><i>♪</i><i>♫</i><i>♪</i><i>♫</i></div>
+      <div class="mu-disc" aria-hidden="true"><i></i></div>
+      <div id="mu-yt"></div>
+      <p id="mu-empty" class="mu-empty">لینک یه آهنگ رو بذار تا با هم گوش بدیم ♡</p>
+      <button id="mu-start" class="pill" type="button" hidden>برای شروع پخش بزن</button>
+      <div class="w-slot" data-s="stage"></div>
+    </div>
+    <div class="mu-meta"><b id="mu-title">—</b><small id="mu-by"></small><div class="mu-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="mu-bar"><span id="mu-cur">۰:۰۰</span><input id="mu-seek" type="range" min="0" max="1000" value="0" aria-label="زمان آهنگ"><span id="mu-dur">۰:۰۰</span></div>
+    <div class="mu-ctl">
+      <button id="mu-back10" type="button" aria-label="ده ثانیه عقب">−۱۰</button>
+      <button id="mu-play" class="mu-pp" type="button" aria-label="پخش یا توقف"><i></i></button>
+      <button id="mu-fwd10" type="button" aria-label="ده ثانیه جلو">+۱۰</button>
+    </div>
+    <div class="w-slot" data-s="react"></div>
+    <p id="mu-status" class="w-status"></p>
+    <div class="w-slot" data-s="chat"></div>
+    <form id="mu-form" novalidate>
+      <label class="sr" for="mu-url">لینک آهنگ</label>
+      <div class="w-linkbox" id="mu-linkbox">
+        <span class="wl-ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24" class="wl-link"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+          <svg viewBox="0 0 24 24" class="wl-ok"><path d="M5 12l5 5 9-10"/></svg>
+        </span>
+        <input id="mu-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="لینک یوتیوب یا فایل mp3 / m4a">
+        <button type="button" id="mu-paste" class="wl-paste">چسباندن</button>
+      </div>
+      <p class="wl-hint" id="mu-hint" aria-live="polite"></p>
+      <button class="btn w-send" id="mu-send" type="submit"><span class="wl-t">پخش برای هر دو نفر</span></button>
+    </form>
+  </section>
   <section id="watch-page" class="page">
-    <div class="pagehead"><h2>تماشای همزمان</h2><button class="ibtn" data-go="movies-page" type="button" aria-label="بازگشت"><svg class="ic"><use href="#i-back"/></svg></button></div>
-    <div class="w-people" id="w-people"></div>
-    <div class="w-pcard" id="w-pcard" hidden></div>
+    <div class="pagehead"><h2>تماشای همزمان</h2><button class="ibtn" id="w-back" type="button" aria-label="بازگشت"><svg class="ic"><use href="#i-back"/></svg></button></div>
+    <div class="w-slot" data-s="people"><div class="w-people" id="w-people"></div>
+    <div class="w-pcard" id="w-pcard" hidden></div></div>
     <div class="watch-stage" id="w-stage">
       <div id="w-player"></div>
       <p id="w-empty" class="w-empty">لینک یه فیلم رو بذار تا با هم ببینیم ♡</p>
       <button id="w-start" class="pill" type="button" hidden>برای شروع پخش بزن</button>
-      <div id="w-fx" aria-hidden="true"></div>
-      <div id="w-float" aria-hidden="true"></div>
+      <div class="w-slot" data-s="stage"><div id="w-fx" aria-hidden="true"></div>
+      <div id="w-float" aria-hidden="true"></div></div>
     </div>
-    <div class="w-react" id="w-react"></div>
+    <div class="w-slot" data-s="react"><div class="w-react" id="w-react"></div></div>
     <p id="w-status" class="w-status"></p>
-    <section class="w-chat" aria-label="چت">
+    <div class="w-slot" data-s="chat"><section class="w-chat" id="w-chat-sec" aria-label="چت">
       <div class="w-chat-head"><b>چت</b><small>موقت؛ با بستن برنامه پاک می‌شه</small></div>
       <div class="w-chat-list" id="w-chat-list"></div>
       <form class="w-chat-form" id="w-chat-form" autocomplete="off">
@@ -309,7 +359,7 @@
         <input id="w-chat-input" type="text" maxlength="300" enterkeyhint="send" placeholder="یه چیزی بنویس…">
         <button type="submit">بفرست</button>
       </form>
-    </section>
+    </section></div>
     
     <form id="w-form" novalidate>
       <label class="sr" for="w-url">لینک فیلم</label>
@@ -360,8 +410,8 @@
     <button class="sheet-item" data-go="backup-page" type="button"><svg class="ic"><use href="#i-save"/></svg>پشتیبان‌گیری</button>
     <button class="sheet-item" data-go="ideas-page" type="button"><svg class="ic"><use href="#i-bulb"/></svg>صندوق پیشنهادات</button>
     <button class="sheet-item" data-go="movies-page" type="button"><svg class="ic"><use href="#i-film"/></svg>پلی‌لیست فیلم‌ها</button>
-    <button class="sheet-item" data-go="watch-page" type="button"><svg class="ic"><use href="#i-play"/></svg>تماشای همزمان</button>
-    <div class="sheet-item sheet-row"><span>ظاهر</span><div class="seg" id="theme-seg"><button data-t="dark" type="button">تیره</button><button data-t="light" type="button">روشن</button><button data-t="auto" type="button">خودکار</button></div></div>
+    <button class="sheet-item" data-go="together-page" type="button"><svg class="ic"><use href="#i-duo"/></svg>با هم، همین لحظه</button>
+    <div class="sheet-item sheet-row"><span>ظاهر</span><div class="seg" id="theme-seg"><button data-t="dark" type="button">تیره</button><button data-t="light" type="button">روشن</button><button data-t="auto" type="button">مثل گوشی</button></div></div>
   <button id="logout-btn" class="sheet-item danger" type="button"><svg class="ic"><use href="#i-out"/></svg>خروج از حساب</button>
   </aside>
 </div>

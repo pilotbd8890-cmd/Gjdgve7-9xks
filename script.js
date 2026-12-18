@@ -12,15 +12,18 @@ function showToast(text, ms) {
 window.addEventListener("error", (e) => showToast("خطا: " + e.message, 7000));
 
 /* ===== PAGE NAVIGATION ===== */
+let watchFrom = "movies-page";
 function showPage(pageId) {
   const prevPage = (document.querySelector(".page.active") || {}).id;
   document.querySelectorAll(".page").forEach((p) =>
     p.classList.toggle("active", p.id === pageId));
   document.querySelectorAll(".nav-item").forEach((b) =>
     b.classList.toggle("active", b.dataset.page === pageId));
-  document.body.classList.toggle("sky-on", ["movies-page", "movie-page", "movie-add-page", "watch-page"].indexOf(pageId) >= 0);
-  if (pageId === "watch-page") startWatch();
-  else if (prevPage === "watch-page") stopWatch();
+  document.body.classList.toggle("sky-on", ["movies-page", "movie-page", "movie-add-page", "watch-page", "together-page", "music-page"].indexOf(pageId) >= 0);
+  if (prevPage === "watch-page" && pageId !== "watch-page") stopWatch();
+  if (prevPage === "music-page" && pageId !== "music-page") stopMusic();
+  if (pageId === "watch-page") { watchFrom = prevPage === "together-page" ? "together-page" : "movies-page"; startWatch(); }
+  if (pageId === "music-page") startMusic();
   if (pageId === "movies-page" && ["movies-page", "movie-page", "movie-add-page", "watch-page"].indexOf(prevPage) < 0) playMvIntro();
   if ((pageId === "archive-page" || pageId === "letters-page") && !localStorage.getItem("lp_hint")) {
     try { localStorage.setItem("lp_hint", "1"); } catch (e) {}
@@ -127,7 +130,7 @@ async function loadMemories() {
   }
   ideasCache = data.filter((r) => r.kind === "idea").map(fromRow);
   moviesCache = data.filter((r) => r.kind === "movie").map(fromRow).map(movieOf);
-  memCache = data.filter((r) => ["dates", "idea", "movie", "presence", "profile"].indexOf(r.kind) < 0).map(fromRow);
+  memCache = data.filter((r) => ["dates", "idea", "movie", "presence", "profile", "watch", "music"].indexOf(r.kind) < 0).map(fromRow);
   profRows = data.filter((r) => r.kind === "profile");
   profRow = profRows.find((r) => r.created_by === (currentUser && currentUser.id)) || null;
   try { myProf = profRow ? JSON.parse(profRow.content) || {} : {}; } catch (e) { myProf = {}; }
@@ -571,6 +574,7 @@ document.getElementById("letter-form").addEventListener("submit", async (e) => {
 });
 document.querySelectorAll("[data-go]").forEach((b) =>
   b.addEventListener("click", () => { setMenu(false); showPage(b.dataset.go); }));
+document.getElementById("w-back").addEventListener("click", () => showPage(watchFrom));
 
 /* ===== WELCOME (فقط یک بار) ===== */
 function showWelcome() {
@@ -671,9 +675,20 @@ function applyTheme(t) {
 }
 document.querySelectorAll("#theme-seg button").forEach((b) => b.addEventListener("click", () => { applyTheme(b.dataset.t); buzz(8); }));
 (function () {
-  let t = "dark";
-  try { t = localStorage.getItem("theme") || "dark"; } catch (e) {}
+  let t = "auto";
+  try { t = localStorage.getItem("theme") || "auto"; } catch (e) {}
   applyTheme(t);
+})();
+// وقتی حالت «مثل گوشی» فعاله و تنظیم گوشی عوض شد، همون لحظه ظاهر برنامه هم عوض می‌شه
+(function () {
+  const mq = window.matchMedia("(prefers-color-scheme: dark)");
+  const onSys = () => {
+    let t = "auto";
+    try { t = localStorage.getItem("theme") || "auto"; } catch (e) {}
+    if (t === "auto") applyTheme("auto");
+  };
+  if (mq.addEventListener) mq.addEventListener("change", onSys);
+  else if (mq.addListener) mq.addListener(onSys);
 })();
 document.getElementById("edit-profile").addEventListener("click", () => {
   document.getElementById("profile-view").hidden = true;
@@ -1735,7 +1750,7 @@ function wOpenChan() {
     const st = m && m.payload;
     if (st && st.by !== currentUser.id && (!wState || st.at > wState.at)) {
       wState = st;
-      if (wPlayer && wSrcUrl === st.url) wApply(st);
+      if (wRoom === "watch" && wPlayer && wSrcUrl === st.url) wApply(st);
     }
   });
   wChan.subscribe();
@@ -1775,7 +1790,10 @@ function wFx(e, mine) {
     setTimeout(() => p.remove(), 1000);
   }
 }
-W_STICKERS.forEach((e) => {
+function wBuildReact(room) {
+  const box = document.getElementById("w-react");
+  box.textContent = "";
+  W_STICKERS.map((e) => (room === "music" && e === "🍿" ? "🎶" : e)).forEach((e) => {
   const b = h("button", "", e);
   b.type = "button";
   b.setAttribute("aria-label", "واکنش " + e);
@@ -1791,8 +1809,10 @@ W_STICKERS.forEach((e) => {
     buzz(8);
     if (wChan) wChan.send({ type: "broadcast", event: "react", payload: { e: e } });
   });
-  document.getElementById("w-react").append(b);
-});
+  box.append(b);
+  });
+}
+wBuildReact("watch");
 /* ===== افراد و چت موقت ===== */
 let wHereAt = 0, wHereTimer = null, wPOpen = false, wMsgAt = 0;
 const wMsgs = [];
@@ -1903,7 +1923,20 @@ document.getElementById("w-chat-form").addEventListener("submit", (e) => {
 function wSendHere() {
   if (wChan) wChan.send({ type: "broadcast", event: "here", payload: { n: wMyInfo().name } });
 }
-function startWatch() {
+let wRoom = "watch";
+function wMove(room) {
+  const pg = document.getElementById(room === "music" ? "music-page" : "watch-page");
+  const put = (s, ids) => {
+    const slot = pg.querySelector('.w-slot[data-s="' + s + '"]');
+    if (slot) ids.forEach((i) => slot.append(document.getElementById(i)));
+  };
+  put("people", ["w-people", "w-pcard"]);
+  put("stage", ["w-fx", "w-float"]);
+  put("react", ["w-react"]);
+  put("chat", ["w-chat-sec"]);
+  if (wRoom !== room) { wRoom = room; wBuildReact(room); }
+}
+function wSocialOn() {
   wOpenChan();
   renderWPeople();
   wRenderChat();
@@ -1911,15 +1944,22 @@ function startWatch() {
   clearInterval(wHereTimer);
   setTimeout(wSendHere, 700);
   wHereTimer = setInterval(() => { wSendHere(); renderWPeople(); }, 4000);
+}
+function wSocialOff() {
+  clearInterval(wHereTimer);
+  wHereTimer = null;
+  wHereAt = 0;
+  wCloseChan();
+}
+function startWatch() {
+  wMove("watch");
+  wSocialOn();
   clearInterval(wTimer);
   wTick();
   wTimer = setInterval(wTick, 1500);
 }
 function stopWatch() {
-  clearInterval(wHereTimer);
-  wHereTimer = null;
-  wHereAt = 0;
-  wCloseChan();
+  wSocialOff();
   clearInterval(wTimer);
   wTimer = null;
   if (wPlayer && wPlayer.ready) wGuard(() => wPlayer.pause());
@@ -2008,6 +2048,314 @@ document.getElementById("w-form").addEventListener("submit", (e) => {
 document.getElementById("w-start").addEventListener("click", () => {
   document.getElementById("w-start").hidden = true;
   if (wState) wApply(wState);
+});
+
+/* ===== موزیک هم‌زمان (یوتیوب یا فایل صوتی مستقیم) ===== */
+let muPlayer = null, muState = null, muRow = null, muApplying = false, muRev = 0, muSrcUrl = "", muTimer = null, muUiTimer = null, muLT = null, muChan = null, muDrag = false;
+function muParse(u) {
+  u = u.trim();
+  const y = ytId(u);
+  if (y) return { kind: "yt", id: y, url: "https://youtu.be/" + y };
+  if (/^https:\/\/\S+\.(mp3|m4a|aac|ogg|oga|opus|wav|flac|weba)(\?\S*)?$/i.test(u)) return { kind: "file", url: u };
+  return null;
+}
+function muSet(msg, ok) {
+  const e = document.getElementById("mu-status");
+  e.textContent = msg;
+  e.classList.toggle("ok", !!ok);
+}
+function muGuard(fn) {
+  muApplying = true;
+  try { fn(); } catch (e) {}
+  setTimeout(() => { muApplying = false; }, 900);
+}
+function muFmt(s) {
+  s = Math.max(0, Math.floor(s || 0));
+  const r = s % 60;
+  return faNum(Math.floor(s / 60)) + ":" + (r < 10 ? "۰" : "") + faNum(r);
+}
+function muFileTitle(url) {
+  try {
+    const seg = decodeURIComponent(url.split("?")[0].split("/").pop() || "");
+    return seg.replace(/\.[a-z0-9]+$/i, "").replace(/[_+]+/g, " ").trim();
+  } catch (e) { return ""; }
+}
+function muLoadYT(cb) {
+  if (window.YT && window.YT.Player) { cb(); return; }
+  const prev = window.onYouTubeIframeAPIReady;
+  window.onYouTubeIframeAPIReady = () => { if (prev) prev(); cb(); };
+  if (!document.getElementById("yt-api")) {
+    const s = document.createElement("script");
+    s.id = "yt-api";
+    s.src = "https://www.youtube.com/iframe_api";
+    s.onerror = () => muSet("بارگذاری یوتیوب ممکن نشد. اینترنت را چک کن.");
+    document.head.append(s);
+  }
+}
+function muYtTitle() {
+  try {
+    const t = muPlayer.p.getVideoData().title;
+    if (t) document.getElementById("mu-title").textContent = t;
+  } catch (e) {}
+}
+function muMount(src, after) {
+  const host = document.getElementById("mu-yt");
+  if (muPlayer && muPlayer.dispose) muPlayer.dispose();
+  host.textContent = "";
+  muPlayer = null;
+  muSrcUrl = src.url;
+  document.getElementById("mu-empty").hidden = true;
+  document.getElementById("mu-start").hidden = true;
+  document.getElementById("mu-stage").classList.toggle("yt", src.kind === "yt");
+  document.getElementById("mu-title").textContent = src.kind === "file" ? (muFileTitle(src.url) || "آهنگ") : "در حال خواندن عنوان…";
+  if (src.kind === "file") {
+    const a = document.createElement("audio");
+    a.src = src.url;
+    a.preload = "metadata";
+    a.addEventListener("play", () => muLocal(true));
+    a.addEventListener("pause", () => muLocal(false));
+    a.addEventListener("seeked", () => muLocal(null));
+    a.addEventListener("error", () => muSet("این فایل پخش نشد. لینک باید مستقیم و https باشه.", false));
+    a.addEventListener("loadedmetadata", () => muSet("آهنگ آماده‌ست.", true));
+    muPlayer = {
+      ready: true,
+      getTime: () => a.currentTime || 0,
+      getDur: () => (isFinite(a.duration) ? a.duration : 0),
+      isPlaying: () => !a.paused && !a.ended,
+      play: () => { const r = a.play(); if (r && r.catch) r.catch(() => { document.getElementById("mu-start").hidden = false; }); },
+      pause: () => a.pause(),
+      seek: (t) => { a.currentTime = Math.max(0, t); },
+      dispose: () => { a.pause(); a.removeAttribute("src"); a.load(); }
+    };
+    if (after) after();
+  } else {
+    const inner = document.createElement("div");
+    inner.id = "mu-yt-in";
+    host.append(inner);
+    muLoadYT(() => {
+      const p = new window.YT.Player("mu-yt-in", {
+        videoId: src.id,
+        playerVars: { playsinline: 1, rel: 0, modestbranding: 1, controls: 0, disablekb: 1 },
+        events: {
+          onReady: () => { muPlayer.ready = true; muYtTitle(); if (after) after(); },
+          onStateChange: (e) => {
+            if (e.data === 1) { muYtTitle(); muLocal(true); }
+            else if (e.data === 2 || e.data === 0) muLocal(false);
+          }
+        }
+      });
+      muPlayer = {
+        ready: false,
+        p: p,
+        getTime: () => (p.getCurrentTime ? p.getCurrentTime() : 0) || 0,
+        getDur: () => (p.getDuration ? p.getDuration() : 0) || 0,
+        isPlaying: () => !!p.getPlayerState && p.getPlayerState() === 1,
+        play: () => p.playVideo(),
+        pause: () => p.pauseVideo(),
+        seek: (t) => p.seekTo(Math.max(0, t), true),
+        dispose: () => { try { p.destroy(); } catch (e) {} }
+      };
+    });
+  }
+}
+function muLocal(playing) {
+  if (muApplying || !muPlayer || !muPlayer.ready) return;
+  clearTimeout(muLT);
+  muLT = setTimeout(() => muPush(playing === null ? muPlayer.isPlaying() : playing), 250);
+}
+async function muPush(playing, src, pos) {
+  const base = src || muState || {};
+  const st = { kind: base.kind, id: base.id, url: base.url, playing: !!playing, pos: pos !== undefined ? pos : (muPlayer ? muPlayer.getTime() : 0), at: Date.now(), by: currentUser.id, rev: ++muRev };
+  muState = st;
+  if (muChan) muChan.send({ type: "broadcast", event: "sync", payload: st });
+  const content = JSON.stringify(st);
+  if (muRow) {
+    const { error } = await sb.from("memories").update({ content: content }).eq("id", muRow.id);
+    if (error) showToast("همگام نشد: " + error.message, 4000);
+  } else {
+    const { data, error } = await sb.from("memories").insert({ title: "music", content: content, memory_date: todayValue(), created_by: currentUser.id, kind: "music" }).select().single();
+    if (error) showToast("همگام نشد: " + error.message, 4000);
+    else muRow = data;
+  }
+}
+function muApply(st) {
+  const p = muPlayer;
+  if (!p || !p.ready) return;
+  const exp = st.playing ? st.pos + (Date.now() - st.at) / 1000 : st.pos;
+  muGuard(() => {
+    if (Math.abs(p.getTime() - exp) > 2) p.seek(exp);
+    if (st.playing && !p.isPlaying()) p.play();
+    else if (!st.playing && p.isPlaying()) p.pause();
+  });
+}
+async function muTick() {
+  if (!currentUser) return;
+  const { data } = await sb.from("memories").select("*").eq("kind", "music");
+  const list = (data || []).filter((r) => r.kind === "music").map((r) => {
+    let s = null;
+    try { s = JSON.parse(r.content); } catch (e) {}
+    return { r: r, s: s };
+  }).filter((x) => x.s && x.s.url).sort((a, b) => b.s.at - a.s.at);
+  if (!list.length) { muSet("هنوز آهنگی نگذاشتید. اولین نفر باش ♡"); return; }
+  muRow = list[0].r;
+  const st = list[0].s;
+  const mine = st.by === currentUser.id;
+  document.getElementById("mu-by").textContent = mine ? "تو گذاشتی" : partnerInfo().name + " گذاشت";
+  if (!muPlayer || muSrcUrl !== st.url) {
+    muState = st;
+    muMount(st, () => { if (!mine) muApply(st); });
+    if (!mine) showToast("همراهت یه آهنگ گذاشت ♡");
+    return;
+  }
+  if (!mine) { muState = st; muApply(st); }
+  muSet(mine ? "همگام ✓" : "همگام با " + partnerInfo().name + " ✓", true);
+}
+function muOpenChan() {
+  if (muChan || !sb || !sb.channel) return;
+  muChan = sb.channel("archive-music", { config: { broadcast: { self: false } } });
+  muChan.on("broadcast", { event: "sync" }, (m) => {
+    const st = m && m.payload;
+    if (st && st.by !== currentUser.id && (!muState || st.at > muState.at)) {
+      muState = st;
+      if (muPlayer && muSrcUrl === st.url) muApply(st);
+    }
+  });
+  muChan.subscribe();
+}
+function muUi() {
+  const p = muPlayer;
+  const on = !!(p && p.ready && p.isPlaying());
+  document.getElementById("mu-stage").classList.toggle("on", on);
+  document.getElementById("mu-play").classList.toggle("on", on);
+  if (!p || !p.ready) return;
+  const dur = p.getDur(), t = p.getTime();
+  document.getElementById("mu-cur").textContent = muFmt(t);
+  document.getElementById("mu-dur").textContent = muFmt(dur);
+  if (!muDrag) {
+    const sk = document.getElementById("mu-seek");
+    sk.value = dur ? Math.round((t / dur) * 1000) : 0;
+    sk.style.setProperty("--p", sk.value / 10 + "%");
+  }
+}
+function startMusic() {
+  wMove("music");
+  wSocialOn();
+  muOpenChan();
+  clearInterval(muTimer);
+  clearInterval(muUiTimer);
+  muTick();
+  muTimer = setInterval(muTick, 1500);
+  muUiTimer = setInterval(muUi, 400);
+}
+function stopMusic() {
+  wSocialOff();
+  if (muChan) { sb.removeChannel(muChan); muChan = null; }
+  clearInterval(muTimer);
+  clearInterval(muUiTimer);
+  muTimer = null;
+  muUiTimer = null;
+  if (muPlayer && muPlayer.ready) muGuard(() => muPlayer.pause());
+  muUi();
+}
+function muSeekTo(t) {
+  if (!muPlayer || !muPlayer.ready) return;
+  muPlayer.seek(t);
+  muLocal(null);
+}
+document.getElementById("mu-play").addEventListener("click", () => {
+  if (!muPlayer || !muPlayer.ready) { showToast("اول یه لینک بذار ♡", 2500); return; }
+  if (muPlayer.isPlaying()) muPlayer.pause(); else muPlayer.play();
+  buzz(8);
+});
+document.getElementById("mu-back10").addEventListener("click", () => { if (muPlayer && muPlayer.ready) { muSeekTo(muPlayer.getTime() - 10); buzz(6); } });
+document.getElementById("mu-fwd10").addEventListener("click", () => { if (muPlayer && muPlayer.ready) { muSeekTo(muPlayer.getTime() + 10); buzz(6); } });
+document.getElementById("mu-seek").addEventListener("input", (e) => {
+  muDrag = true;
+  const d = muPlayer && muPlayer.ready ? muPlayer.getDur() : 0;
+  document.getElementById("mu-cur").textContent = muFmt((e.target.value / 1000) * d);
+});
+document.getElementById("mu-seek").addEventListener("change", (e) => {
+  muDrag = false;
+  const d = muPlayer && muPlayer.ready ? muPlayer.getDur() : 0;
+  if (d) muSeekTo((e.target.value / 1000) * d);
+});
+document.getElementById("mu-start").addEventListener("click", () => {
+  document.getElementById("mu-start").hidden = true;
+  if (muState) muApply(muState);
+});
+/* باکس لینک موزیک */
+const muIn = document.getElementById("mu-url");
+const muBox = document.getElementById("mu-linkbox");
+const muHint = document.getElementById("mu-hint");
+const muSend = document.getElementById("mu-send");
+const muPaste = document.getElementById("mu-paste");
+let muHintTimer = null;
+function muHintSet(t, cls) {
+  muHint.textContent = t;
+  muHint.className = "wl-hint" + (cls ? " " + cls : "");
+  if (t) { void muHint.offsetWidth; muHint.classList.add("pop"); }
+}
+function muLinkState() {
+  const v = muIn.value.trim();
+  const src = v ? muParse(v) : null;
+  const was = muBox.classList.contains("ok");
+  muBox.classList.toggle("ok", !!src);
+  muSend.classList.toggle("ready", !!src);
+  muPaste.textContent = v ? "پاک کردن" : "چسباندن";
+  clearTimeout(muHintTimer);
+  muBox.classList.remove("bad");
+  if (src) {
+    const nm = src.kind === "file" ? muFileTitle(src.url) : "";
+    muHintSet("✓ " + (src.kind === "yt" ? "لینک یوتیوب شناسایی شد" : "فایل صوتی شناسایی شد" + (nm ? ": " + nm : "")), "ok");
+    if (!was) buzz(8);
+  } else if (v) {
+    muHintSet("", "");
+    muHintTimer = setTimeout(() => {
+      const nv = muIn.value.trim();
+      if (nv && !muParse(nv)) {
+        muBox.classList.add("bad");
+        muHintSet("این لینک پشتیبانی نمی‌شه؛ یوتیوب یا فایل صوتی مستقیم (mp3، m4a و...) با https بذار", "bad");
+      }
+    }, 700);
+  } else muHintSet("", "");
+}
+muIn.addEventListener("input", muLinkState);
+muPaste.addEventListener("click", () => {
+  if (muIn.value) { muIn.value = ""; muLinkState(); muIn.focus(); return; }
+  const fail = () => { muIn.focus(); showToast("روی کادر نگه دار و «Paste» رو بزن", 3000); };
+  if (navigator.clipboard && navigator.clipboard.readText) {
+    navigator.clipboard.readText().then((t) => { muIn.value = (t || "").trim(); muLinkState(); buzz(8); }).catch(fail);
+  } else fail();
+});
+function muSent() {
+  const t = muSend.querySelector(".wl-t");
+  muBox.classList.remove("go");
+  void muBox.offsetWidth;
+  muBox.classList.add("go");
+  muSend.classList.add("sent");
+  t.textContent = "✓ برای هر دو فرستاده شد";
+  setTimeout(() => {
+    muBox.classList.remove("go");
+    muSend.classList.remove("sent");
+    t.textContent = "پخش برای هر دو نفر";
+  }, 1900);
+}
+document.getElementById("mu-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const src = muParse(muIn.value);
+  if (!src) {
+    muBox.classList.remove("shake");
+    void muBox.offsetWidth;
+    muBox.classList.add("shake");
+    buzz([20, 40, 20]);
+    showToast("لینک باید یوتیوب یا فایل صوتی مستقیم (با https) باشه", 4500);
+    return;
+  }
+  muMount(src, () => muPush(false, src, 0));
+  muIn.value = "";
+  muLinkState();
+  muSent();
+  buzz([10, 30, 10]);
 });
 
 /* ===== LOGIN STATES (خطا، تیک، خوش‌آمد) ===== */
