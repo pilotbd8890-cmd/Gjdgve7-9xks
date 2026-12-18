@@ -290,20 +290,48 @@
 
   <section id="watch-page" class="page">
     <div class="pagehead"><h2>تماشای همزمان</h2><button class="ibtn" data-go="movies-page" type="button" aria-label="بازگشت"><svg class="ic"><use href="#i-back"/></svg></button></div>
+    <div class="w-people" id="w-people"></div>
+    <div class="w-pcard" id="w-pcard" hidden></div>
     <div class="watch-stage" id="w-stage">
       <div id="w-player"></div>
       <p id="w-empty" class="w-empty">لینک یه فیلم رو بذار تا با هم ببینیم ♡</p>
       <button id="w-start" class="pill" type="button" hidden>برای شروع پخش بزن</button>
       <div id="w-fx" aria-hidden="true"></div>
+      <div id="w-float" aria-hidden="true"></div>
     </div>
     <div class="w-react" id="w-react"></div>
     <p id="w-status" class="w-status"></p>
-    <form id="w-form">
+    <section class="w-chat" aria-label="چت">
+      <div class="w-chat-head"><b>چت</b><small>موقت؛ با بستن برنامه پاک می‌شه</small></div>
+      <div class="w-chat-list" id="w-chat-list"></div>
+      <form class="w-chat-form" id="w-chat-form" autocomplete="off">
+        <label class="sr" for="w-chat-input">پیام</label>
+        <input id="w-chat-input" type="text" maxlength="300" enterkeyhint="send" placeholder="یه چیزی بنویس…">
+        <button type="submit">بفرست</button>
+      </form>
+    </section>
+    
+    <form id="w-form" novalidate>
       <label class="sr" for="w-url">لینک فیلم</label>
-      <input id="w-url" type="url" inputmode="url" placeholder="لینک یوتیوب یا فایل mp4 / webm">
-      <button class="btn" type="submit">بارگذاری برای هر دو نفر</button>
+      <div class="w-linkbox" id="w-linkbox">
+        <span class="wl-ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24" class="wl-link"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+          <svg viewBox="0 0 24 24" class="wl-ok"><path d="M5 12l5 5 9-10"/></svg>
+        </span>
+        <input id="w-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="لینک یوتیوب یا فایل mp4 / webm">
+        <button type="button" id="w-paste" class="wl-paste">چسباندن</button>
+      </div>
+      <p class="wl-hint" id="w-hint" aria-live="polite"></p>
+      <button class="btn w-send" id="w-send" type="submit"><span class="wl-t">بارگذاری برای هر دو نفر</span></button>
     </form>
-    <p class="hint" style="margin-top:16px">لینک باید یوتیوب یا <b>مستقیمِ فایل</b> (با https و پایان .mp4، .webm، .mkv، .mov یا .m4v) باشه. فایل mkv روی اغلب گوشی‌های اندروید و کروم پخش می‌شه ولی روی آیفون و سافاری معمولاً پخش نمی‌شه. هر دو نفر هم‌زمان این صفحه رو باز کنید و یه بار «شروع پخش» رو بزنید.</p>
+    <div class="w-note" role="note">
+      <svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>
+      <div>
+        <b>راهنمای کوتاه</b>
+        <p>لینک باید یوتیوب یا <b>مستقیمِ فایل</b> (با https و پایان .mp4، .webm، .mkv، .mov یا .m4v) باشه. فایل mkv روی اغلب گوشی‌های اندروید و کروم پخش می‌شه ولی روی آیفون و سافاری معمولاً نه.</p>
+        <p>هر دو نفر هم‌زمان این صفحه رو باز کنید و یه بار «شروع پخش» رو بزنید.</p>
+      </div>
+    </div>
   </section>
 
   <section id="backup-page" class="page">
@@ -316,6 +344,7 @@
 </main>
 
 <nav class="nav" aria-label="ناوبری اصلی">
+  <i class="nav-bubble" aria-hidden="true"></i>
   <button class="nav-item active" data-page="home-page" type="button" aria-label="خانه"><svg aria-hidden="true"><use href="#i-home"/></svg><span>خانه</span></button>
   <button class="nav-item" data-page="archive-page" type="button" aria-label="خاطرات"><svg aria-hidden="true"><use href="#i-box"/></svg><span>خاطرات</span></button>
   <button class="nav-item" data-page="add-page" type="button" aria-label="خاطرهٔ جدید"><svg aria-hidden="true"><use href="#i-plus"/></svg><span>ثبت</span></button>

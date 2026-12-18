@@ -31,6 +31,7 @@ function showPage(pageId) {
     try { localStorage.setItem("archive_seen", new Date().toISOString()); } catch (e) {}
     updateUnread();
   }
+  bubbleGo();
 }
 document.querySelectorAll(".nav-item").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -41,6 +42,56 @@ document.querySelectorAll(".nav-item").forEach((btn) => {
     buzz(10);
   });
 });
+
+/* ===== NAV BUBBLE (حباب لغزان) ===== */
+const navEl = document.querySelector(".nav");
+const bubble = navEl.querySelector(".nav-bubble");
+const bub = { x: 0, w: 0, vx: 0, vw: 0, run: false, until: 0 };
+function bubbleTarget() {
+  const a = navEl.querySelector(".nav-item.active");
+  return a && a.offsetWidth ? { x: a.offsetLeft, w: a.offsetWidth } : null;
+}
+function bubbleDraw() {
+  const s = Math.min(Math.abs(bub.vx) * 1.3, 30);
+  const w = bub.w + s;
+  const sy = 1 - Math.min(Math.abs(bub.vx) / 140, 0.14);
+  bubble.style.width = w + "px";
+  bubble.style.transform = "translateX(" + (bub.x - s / 2) + "px) scaleY(" + sy + ")";
+}
+function bubbleStep() {
+  const t = bubbleTarget();
+  if (!t) { bub.run = false; return; }
+  bub.vx = (bub.vx + (t.x - bub.x) * 0.16) * 0.72;
+  bub.vw = (bub.vw + (t.w - bub.w) * 0.16) * 0.72;
+  bub.x += bub.vx;
+  bub.w += bub.vw;
+  const calm = Math.abs(t.x - bub.x) < 0.3 && Math.abs(t.w - bub.w) < 0.3 &&
+    Math.abs(bub.vx) < 0.1 && Math.abs(bub.vw) < 0.1;
+  if (calm && performance.now() > bub.until) {
+    bub.x = t.x; bub.w = t.w; bub.vx = 0; bub.vw = 0;
+    bubbleDraw();
+    bub.run = false;
+    return;
+  }
+  bubbleDraw();
+  requestAnimationFrame(bubbleStep);
+}
+function bubbleGo() {
+  const t = bubbleTarget();
+  bubble.classList.toggle("on", !!t);
+  if (!t) return;
+  bub.until = performance.now() + 650;
+  if (!bub.run) { bub.run = true; requestAnimationFrame(bubbleStep); }
+}
+function bubbleSnap() {
+  const t = bubbleTarget();
+  bubble.classList.toggle("on", !!t);
+  if (!t) return;
+  bub.x = t.x; bub.w = t.w; bub.vx = 0; bub.vw = 0;
+  bubbleDraw();
+}
+if (window.ResizeObserver) new ResizeObserver(bubbleSnap).observe(navEl);
+window.addEventListener("load", bubbleSnap);
 
 /* ===== MEMORY STORAGE (Supabase) ===== */
 const SUPABASE_URL = "https://cubrsmczlypcaxfttiku.supabase.co";
@@ -1675,6 +1726,11 @@ function wOpenChan() {
   if (wChan || !sb || !sb.channel) return;
   wChan = sb.channel("archive-watch", { config: { broadcast: { self: false } } });
   wChan.on("broadcast", { event: "react" }, (m) => { if (m && m.payload) wFx(m.payload.e, false); });
+  wChan.on("broadcast", { event: "chat" }, (m) => {
+    const p = m && m.payload;
+    if (p && typeof p.t === "string") wChatPush({ text: p.t.slice(0, 300), mine: false, at: p.at || Date.now() });
+  });
+  wChan.on("broadcast", { event: "here" }, () => { wHereAt = Date.now(); renderWPeople(); });
   wChan.on("broadcast", { event: "sync" }, (m) => {
     const st = m && m.payload;
     if (st && st.by !== currentUser.id && (!wState || st.at > wState.at)) {
@@ -1687,18 +1743,39 @@ function wOpenChan() {
 function wCloseChan() {
   if (wChan) { sb.removeChannel(wChan); wChan = null; }
 }
+const W_STICKERS = ["❤️", "😍", "🥰", "😂", "😮", "😢", "😭", "👏", "🔥", "🍿", "💋", "🙈"];
 function wFx(e, mine) {
   const box = document.getElementById("w-fx");
-  if (box.childElementCount > 40) return;
-  const s = h("span", "fx" + (mine ? " mine" : ""), e);
-  s.style.left = (mine ? 12 + Math.random() * 28 : 60 + Math.random() * 28) + "%";
-  s.style.setProperty("--dx", (Math.random() * 60 - 30).toFixed(0) + "px");
-  s.style.fontSize = (22 + Math.random() * 14).toFixed(0) + "px";
+  if (box.childElementCount > 48) return;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const x = mine ? rnd(10, 38) : rnd(58, 88);
+  const s = h("span", "fx v" + (1 + Math.floor(Math.random() * 3)) + (mine ? " mine" : ""), e);
+  s.style.left = x + "%";
+  s.style.setProperty("--dx", rnd(-50, 50).toFixed(0) + "px");
+  s.style.setProperty("--rot", rnd(-25, 25).toFixed(0) + "deg");
+  s.style.setProperty("--t", rnd(2.4, 3.2).toFixed(1) + "s");
+  s.style.fontSize = rnd(26, 44).toFixed(0) + "px";
   box.append(s);
   s.addEventListener("animationend", () => s.remove());
-  setTimeout(() => s.remove(), 3200);
+  setTimeout(() => s.remove(), 3600);
+  const fl = h("i", "fx-flash");
+  fl.style.setProperty("--fx", x + "%");
+  box.append(fl);
+  setTimeout(() => fl.remove(), 700);
+  const marks = ["✨", "✦", "·", "✧"];
+  for (let k = 0; k < 6; k++) {
+    const p = h("span", "fxs", marks[k % marks.length]);
+    const ang = (Math.PI * 2 * k) / 6 + rnd(-0.3, 0.3);
+    const dist = rnd(28, 56);
+    p.style.left = "calc(" + x + "% + 10px)";
+    p.style.bottom = "6%";
+    p.style.setProperty("--sx", (Math.cos(ang) * dist).toFixed(0) + "px");
+    p.style.setProperty("--sy", (Math.sin(ang) * dist - 20).toFixed(0) + "px");
+    box.append(p);
+    setTimeout(() => p.remove(), 1000);
+  }
 }
-["❤️", "😂", "😮", "😢", "👏"].forEach((e) => {
+W_STICKERS.forEach((e) => {
   const b = h("button", "", e);
   b.type = "button";
   b.setAttribute("aria-label", "واکنش " + e);
@@ -1706,35 +1783,228 @@ function wFx(e, mine) {
     const now = Date.now();
     if (now - wRt < 120) return;
     wRt = now;
+    b.classList.remove("pressed");
+    void b.offsetWidth;
+    b.classList.add("pressed");
     wFx(e, true);
+    if (e === "❤️" || e === "😍" || e === "🥰" || e === "💋") setTimeout(() => wFx(e, true), 90);
     buzz(8);
     if (wChan) wChan.send({ type: "broadcast", event: "react", payload: { e: e } });
   });
   document.getElementById("w-react").append(b);
 });
+/* ===== افراد و چت موقت ===== */
+let wHereAt = 0, wHereTimer = null, wPOpen = false, wMsgAt = 0;
+const wMsgs = [];
+function wMyInfo() {
+  return { name: myName() || "من", color: (myProf && myProf.color) || "var(--ac)" };
+}
+function renderWPeople() {
+  const box = document.getElementById("w-people");
+  if (!box) return;
+  box.textContent = "";
+  const me = wMyInfo();
+  const pi = partnerInfo();
+  const st = partnerStatus(presOther ? pi.pm : null);
+  const here = Date.now() - wHereAt < 10000;
+  function chip(name, color, sub, on, tap) {
+    const c = h(tap ? "button" : "div", "wp" + (on ? " on" : ""));
+    if (tap) { c.type = "button"; c.dataset.tap = "1"; c.addEventListener("click", tap); }
+    c.style.setProperty("--pc", color);
+    const t = h("div");
+    t.append(h("b", "", name), h("small", on ? "on" : "", sub));
+    c.append(h("span", "av", name.charAt(0).toUpperCase()), t);
+    return c;
+  }
+  box.append(
+    chip(me.name, me.color, "تو · همین‌جا", true, null),
+    chip(pi.name, pi.p.color || "var(--ac)", here ? "همین‌جاست ✓" : st.text, here || st.online, () => { wPOpen = !wPOpen; buzz(8); renderWPCard(); })
+  );
+  renderWPCard();
+}
+function renderWPCard() {
+  const box = document.getElementById("w-pcard");
+  if (!box) return;
+  box.hidden = !wPOpen;
+  if (!wPOpen) return;
+  box.textContent = "";
+  const p = partnerInfo().p;
+  function row(k, v) {
+    if (!v) return;
+    const r = h("div", "wpc-r");
+    r.append(h("small", "", k), h("span", "", v));
+    box.append(r);
+  }
+  row("بیو", p.bio);
+  row("شهر", p.city);
+  row("دوست دارد", p.fav);
+  if (p.birth) {
+    const left = daysUntilAnniversary(p.birth);
+    row("تولد", faDate(p.birth) + (left === 0 ? " · امروز تولدشه!" : left !== null ? " · " + faNum(left) + " روز مونده" : ""));
+  }
+  if (!box.childElementCount) box.append(h("p", "muted", "هنوز اطلاعاتی ثبت نکرده."));
+  const full = h("button", "btn ghost small", "پروفایل کامل");
+  full.type = "button";
+  full.addEventListener("click", openPartner);
+  box.append(full);
+}
+function wRenderChat() {
+  const list = document.getElementById("w-chat-list");
+  if (!list) return;
+  list.textContent = "";
+  if (!wMsgs.length) {
+    list.append(h("p", "w-chat-empty", "اولین پیام رو بفرست ♡"));
+    return;
+  }
+  wMsgs.forEach((m) => {
+    const row = h("div", "wc-row" + (m.mine ? " mine" : ""));
+    const b = h("div", "wc-b", m.text);
+    let tm = "";
+    try { tm = new Date(m.at).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" }); } catch (e) {}
+    b.append(h("small", "", tm));
+    row.append(b);
+    list.append(row);
+  });
+  list.scrollTop = list.scrollHeight;
+}
+function wFloat(text, mine) {
+  const box = document.getElementById("w-float");
+  if (!box) return;
+  while (box.childElementCount >= 3) box.firstChild.remove();
+  const f = h("span", "wf" + (mine ? " mine" : ""), text);
+  box.append(f);
+  setTimeout(() => f.remove(), 5000);
+}
+function wChatPush(m) {
+  wMsgs.push(m);
+  if (wMsgs.length > 60) wMsgs.shift();
+  wRenderChat();
+  wFloat(m.text, m.mine);
+  if (!m.mine) buzz(10);
+}
+document.getElementById("w-chat-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const inp = document.getElementById("w-chat-input");
+  const text = inp.value.trim().slice(0, 300);
+  if (!text) return;
+  const now = Date.now();
+  if (now - wMsgAt < 300) return;
+  wMsgAt = now;
+  if (!wChan) {
+    showToast("اتصال زنده برقرار نیست، دوباره امتحان کن", 3000);
+    return;
+  }
+  wChan.send({ type: "broadcast", event: "chat", payload: { t: text, n: wMyInfo().name, at: now } });
+  wChatPush({ text: text, mine: true, at: now });
+  inp.value = "";
+  buzz(6);
+  inp.focus();
+});
+function wSendHere() {
+  if (wChan) wChan.send({ type: "broadcast", event: "here", payload: { n: wMyInfo().name } });
+}
 function startWatch() {
   wOpenChan();
+  renderWPeople();
+  wRenderChat();
+  Promise.all([refreshPartner(), reloadProfiles()]).then(renderWPeople).catch(() => {});
+  clearInterval(wHereTimer);
+  setTimeout(wSendHere, 700);
+  wHereTimer = setInterval(() => { wSendHere(); renderWPeople(); }, 4000);
   clearInterval(wTimer);
   wTick();
   wTimer = setInterval(wTick, 1500);
 }
 function stopWatch() {
+  clearInterval(wHereTimer);
+  wHereTimer = null;
+  wHereAt = 0;
   wCloseChan();
   clearInterval(wTimer);
   wTimer = null;
   if (wPlayer && wPlayer.ready) wGuard(() => wPlayer.pause());
 }
+/* ===== باکس لینک فیلم ===== */
+const wlIn = document.getElementById("w-url");
+const wlBox = document.getElementById("w-linkbox");
+const wlHint = document.getElementById("w-hint");
+const wlSend = document.getElementById("w-send");
+const wlPaste = document.getElementById("w-paste");
+let wlTimer = null;
+function wlHintSet(t, cls) {
+  wlHint.textContent = t;
+  wlHint.className = "wl-hint" + (cls ? " " + cls : "");
+  if (t) { void wlHint.offsetWidth; wlHint.classList.add("pop"); }
+}
+function wlState() {
+  const v = wlIn.value.trim();
+  const src = v ? parseSource(v) : null;
+  const was = wlBox.classList.contains("ok");
+  wlBox.classList.toggle("ok", !!src);
+  wlSend.classList.toggle("ready", !!src);
+  wlPaste.textContent = v ? "پاک کردن" : "چسباندن";
+  clearTimeout(wlTimer);
+  wlBox.classList.remove("bad");
+  if (src) {
+    wlHintSet("✓ " + (src.kind === "yt" ? "لینک یوتیوب شناسایی شد" : "فایل مستقیم شناسایی شد"), "ok");
+    if (!was) buzz(8);
+  } else if (v) {
+    wlHintSet("", "");
+    wlTimer = setTimeout(() => {
+      const nv = wlIn.value.trim();
+      if (nv && !parseSource(nv)) {
+        wlBox.classList.add("bad");
+        wlHintSet("این لینک پشتیبانی نمی‌شه؛ یوتیوب یا فایل مستقیم با https بذار", "bad");
+      }
+    }, 700);
+  } else {
+    wlHintSet("", "");
+  }
+}
+wlIn.addEventListener("input", wlState);
+wlPaste.addEventListener("click", () => {
+  if (wlIn.value) {
+    wlIn.value = "";
+    wlState();
+    wlIn.focus();
+    return;
+  }
+  const fail = () => { wlIn.focus(); showToast("روی کادر نگه دار و «Paste» رو بزن", 3000); };
+  if (navigator.clipboard && navigator.clipboard.readText) {
+    navigator.clipboard.readText().then((t) => { wlIn.value = (t || "").trim(); wlState(); buzz(8); }).catch(fail);
+  } else fail();
+});
+function wlSent() {
+  const t = wlSend.querySelector(".wl-t");
+  wlBox.classList.remove("go");
+  void wlBox.offsetWidth;
+  wlBox.classList.add("go");
+  wlSend.classList.add("sent");
+  t.textContent = "✓ برای هر دو فرستاده شد";
+  setTimeout(() => {
+    wlBox.classList.remove("go");
+    wlSend.classList.remove("sent");
+    t.textContent = "بارگذاری برای هر دو نفر";
+  }, 1900);
+}
 document.getElementById("w-form").addEventListener("submit", (e) => {
   e.preventDefault();
-  const src = parseSource(document.getElementById("w-url").value);
+  const src = parseSource(wlIn.value);
   if (!src) {
+    wlBox.classList.remove("shake");
+    void wlBox.offsetWidth;
+    wlBox.classList.add("shake");
+    buzz([20, 40, 20]);
     showToast("لینک باید یوتیوب یا مستقیمِ فایل mp4/webm (با https) باشه", 4500);
     return;
   }
   mountSource(src, () => wPush(false, src, 0));
-  document.getElementById("w-url").value = "";
+  wlIn.value = "";
+  wlState();
+  wlSent();
   buzz([10, 30, 10]);
 });
+
 document.getElementById("w-start").addEventListener("click", () => {
   document.getElementById("w-start").hidden = true;
   if (wState) wApply(wState);
