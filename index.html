@@ -82,12 +82,16 @@
     </header>
     <button id="menu-btn" class="menu-btn" type="button" aria-label="منو" aria-expanded="false" aria-controls="drawer"><i></i><i></i><i></i></button>
     <h1>خاطراتی که <span class="hl">برایمان</span> می‌ماند</h1>
-    <div class="block"><p class="label">تازه‌ترین</p><div id="latest-memory"></div></div>
-    <div class="stats">
-      <div class="stat"><b id="memory-count">۰</b><span>خاطره</span></div>
-      <div class="stat"><b id="media-count">۰</b><span>نامه</span></div>
-      <div class="stat"><b id="days-count">۰</b><span>روز با هم</span></div>
+    <div class="hm-hero">
+      <span class="hm-aura" aria-hidden="true"></span>
+      <div class="hm-days"><b id="days-count">۰</b><span>روز با هم</span></div>
+      <div class="hm-mini">
+        <div><b id="memory-count">۰</b><span>خاطره</span></div>
+        <i aria-hidden="true"></i>
+        <div><b id="media-count">۰</b><span>نامه</span></div>
+      </div>
     </div>
+    <div class="block"><p class="label">تازه‌ترین</p><div id="latest-memory"></div></div>
     <div class="block"><p class="label">ما</p><div id="dates-card"></div></div>
     <div class="block"><p class="label">همراهِ من</p><div id="partner-card"></div></div>
     <div class="block"><p class="label">فیلم‌ها</p><button class="mv-home" data-go="movies-page" type="button"><b id="mvh-text">پلی‌لیست فیلم‌های ما</b><i class="mvh-bar"><u id="mvh-fill"></u></i></button></div>
@@ -294,24 +298,20 @@
     <div class="pagehead"><h2>با هم، همین لحظه</h2></div>
     <p class="tt-sub">هر کاری که بخوایم، دقیقاً هم‌زمان و کنار هم</p>
     <div class="tw-link" aria-hidden="true">
-      <svg viewBox="0 0 320 64" preserveAspectRatio="xMidYMid meet">
+      <svg viewBox="0 0 320 40" preserveAspectRatio="xMidYMid meet">
         <defs><linearGradient id="twLg" x1="0" x2="1"><stop offset="0" stop-color="#FFB4CF"/><stop offset="1" stop-color="#A8BEFF"/></linearGradient></defs>
-        <path id="twPath" d="M44 32 H276" class="tw-line"/>
-        <circle cx="44" cy="32" r="13" class="tw-orb o1"/><circle cx="44" cy="32" r="13" class="tw-ring o1"/>
-        <circle cx="276" cy="32" r="13" class="tw-orb o2"/><circle cx="276" cy="32" r="13" class="tw-ring o2"/>
-        <circle r="3.5" class="tw-dot"><animateMotion dur="2.8s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear"><mpath href="#twPath"/></animateMotion></circle>
-        <g class="tw-heart"><path d="M160 41s-9-5.6-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.4-9 12-9 12z"/></g>
+        <path id="twPath" d="M30 20 H290" class="tw-line"/>
+        <circle cx="30" cy="20" r="7" class="tw-orb o1"/><circle cx="290" cy="20" r="7" class="tw-orb o2"/>
+        <circle r="2.5" class="tw-dot"><animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear"><mpath href="#twPath"/></animateMotion></circle>
       </svg>
     </div>
     <div class="tw-cards">
       <button class="tt-card tw-film" data-go="watch-page" type="button">
         <span class="tw-art" aria-hidden="true">
-          <svg viewBox="0 0 220 120">
-            <path class="tw-beam" d="M110 22 L40 120 H180 Z"/>
-            <rect class="tw-screen" x="62" y="10" width="96" height="58" rx="10"/>
-            <path class="tw-play" d="M101 27 L101 51 L123 39 Z"/>
-            <circle class="tw-head" cx="86" cy="108" r="13"/><circle class="tw-head" cx="134" cy="108" r="13"/>
-            <circle class="tw-star s1" cx="24" cy="26" r="2"/><circle class="tw-star s2" cx="198" cy="40" r="2.4"/><circle class="tw-star s3" cx="188" cy="14" r="1.6"/>
+          <svg viewBox="0 0 220 100">
+            <rect class="tw-screen" x="66" y="10" width="88" height="52" rx="9"/>
+            <path class="tw-play" d="M104 25 L104 47 L123 36 Z"/>
+            <circle class="tw-head" cx="88" cy="92" r="12"/><circle class="tw-head" cx="132" cy="92" r="12"/>
           </svg>
         </span>
         <span class="tw-row">
@@ -321,10 +321,8 @@
       </button>
       <button class="tt-card tw-music" data-go="music-page" type="button">
         <span class="tw-art" aria-hidden="true">
-          <svg viewBox="0 0 220 120">
-            <g class="tw-vinyl"><circle cx="110" cy="62" r="46" class="tw-disc"/><circle cx="110" cy="62" r="34" class="tw-groove"/><circle cx="110" cy="62" r="22" class="tw-groove"/><circle cx="110" cy="62" r="13" class="tw-label"/><circle cx="110" cy="62" r="2.5" class="tw-hole"/><path class="tw-shine" d="M110 62 L150 30 A50 50 0 0 1 160 52 Z"/></g>
-            <g class="tw-bars"><rect x="26" y="70" width="6" height="30" rx="3"/><rect x="38" y="70" width="6" height="30" rx="3"/><rect x="50" y="70" width="6" height="30" rx="3"/><rect x="164" y="70" width="6" height="30" rx="3"/><rect x="176" y="70" width="6" height="30" rx="3"/><rect x="188" y="70" width="6" height="30" rx="3"/></g>
-            <text class="tw-note n1" x="170" y="34">♪</text><text class="tw-note n2" x="40" y="40">♫</text>
+          <svg viewBox="0 0 220 100">
+            <g class="tw-vinyl"><circle cx="110" cy="50" r="38" class="tw-disc"/><circle cx="110" cy="50" r="27" class="tw-groove"/><circle cx="110" cy="50" r="17" class="tw-groove"/><circle cx="110" cy="50" r="9" class="tw-label"/><path class="tw-shine" d="M110 50 L142 24 A41 41 0 0 1 150 42 Z"/></g>
           </svg>
         </span>
         <span class="tw-row">

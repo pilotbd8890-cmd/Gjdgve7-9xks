@@ -257,6 +257,18 @@ async function deleteMemory(id) {
 }
 
 /* ===== HOME PAGE ===== */
+function hmCountUp(el, to) {
+  const from = Number(el.dataset.v || 0);
+  el.dataset.v = to;
+  if (from === to || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = faNum(to); return; }
+  const t0 = performance.now();
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = faNum(Math.round(from + (to - from) * e));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
 function updateHome(memories) {
   memories = memories.filter((m) => m.kind !== "letter");
   document.getElementById("memory-count").textContent = faNum(memories.length);
@@ -268,7 +280,7 @@ function updateHome(memories) {
   }
   const meet = getDates().meet;
   if (meet) days = daysSince(meet);
-  document.getElementById("days-count").textContent = faNum(days);
+  hmCountUp(document.getElementById("days-count"), days);
   const box = document.getElementById("latest-memory");
   box.textContent = "";
   if (!memories.length) {
