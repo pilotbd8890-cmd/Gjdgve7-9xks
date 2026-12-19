@@ -13,6 +13,7 @@ window.addEventListener("error", (e) => showToast("خطا: " + e.message, 7000))
 
 /* ===== PAGE NAVIGATION ===== */
 let watchFrom = "movies-page";
+let memFilter = "all";
 function showPage(pageId) {
   const prevPage = (document.querySelector(".page.active") || {}).id;
   document.querySelectorAll(".page").forEach((p) =>
@@ -224,10 +225,64 @@ function fillList(box, list, emptyText, withActions) {
 function byDateDesc(a, b) {
   return b.date.localeCompare(a.date);
 }
+/* TL-START */
+function memMonthLabel(d) {
+  const parts = new Intl.DateTimeFormat("fa-IR", { month: "long", year: "numeric" }).formatToParts(new Date(d));
+  const get = (t) => (parts.find((x) => x.type === t) || {}).value || "";
+  return get("month") + " " + get("year");
+}
+function fillTimeline(box, list, emptyText, showAdd) {
+  box.textContent = "";
+  if (!list.length) {
+    const e = h("div", "mem-empty");
+    e.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 16h26a6 6 0 0 1 6 6v28H20a6 6 0 0 1-6-6z"/><path d="M46 28h4v22a4 4 0 0 1-4 4M24 28h12M24 36h8"/></svg>';
+    e.append(h("p", "", emptyText));
+    if (showAdd) {
+      const b = h("button", "btn small", "ثبت اولین خاطره");
+      b.type = "button";
+      b.addEventListener("click", () => showPage("add-page"));
+      e.append(b);
+    }
+    box.append(e);
+    return;
+  }
+  const groups = [];
+  list.forEach((m) => {
+    const lb = memMonthLabel(m.date);
+    let g = groups[groups.length - 1];
+    if (!g || g.label !== lb) { g = { label: lb, items: [] }; groups.push(g); }
+    g.items.push(m);
+  });
+  groups.forEach((g) => {
+    const wrap = h("section", "mg");
+    const head = h("div", "mg-head");
+    head.append(h("b", "", g.label), h("small", "", faNum(g.items.length)));
+    const body = h("div", "mg-list");
+    g.items.forEach((m) => {
+      const item = h("div", "tl-item tl2");
+      if (m.color) item.style.setProperty("--halo", m.color);
+      const day = h("div", "tl-day");
+      const dt = new Date(m.date);
+      day.append(h("b", "", dt.toLocaleDateString("fa-IR", { day: "numeric" })), h("small", "", dt.toLocaleDateString("fa-IR", { weekday: "long" }).charAt(0)));
+      item.append(day, makeCard(m, true));
+      reveal(item);
+      body.append(item);
+    });
+    wrap.append(head, body);
+    box.append(wrap);
+  });
+}
+/* TL-END */
 function renderMemories() {
   const q = document.getElementById("memory-search").value.trim();
-  const list = getMemories().filter((m) => m.kind !== "letter" && (!q || (m.title + " " + m.content).includes(q))).sort(byDateDesc);
-  fillList(document.getElementById("timeline"), list, q ? "چیزی پیدا نشد." : "هنوز خاطره‌ای نداری. اولین را ثبت کن.", true);
+  const all = getMemories().filter((m) => m.kind !== "letter");
+  let list = all.filter((m) => !q || (m.title + " " + m.content).includes(q));
+  if (memFilter === "fav") list = list.filter((m) => m.favorite);
+  if (memFilter === "month") { const now = memMonthLabel(new Date()); list = list.filter((m) => memMonthLabel(m.date) === now); }
+  list.sort(byDateDesc);
+  document.getElementById("mem-sub").textContent = all.length ? faNum(all.length) + " خاطره · " + faNum(all.filter((m) => m.favorite).length) + " علاقه‌مندی" : "";
+  const emptyText = q ? "چیزی پیدا نشد." : memFilter === "fav" ? "با زدن ♡ روی هر خاطره، اینجا جمع می‌شود." : memFilter === "month" ? "این ماه هنوز خاطره‌ای ثبت نکرده‌اید." : "هنوز خاطره‌ای نداری. اولین را ثبت کن.";
+  fillTimeline(document.getElementById("timeline"), list, emptyText, !all.length && !q);
 }
 function renderFavorites() {
   const favs = getMemories().filter((m) => m.favorite).sort(byDateDesc);
@@ -404,6 +459,13 @@ function createParticles() {
 
 /* ===== INITIALIZATION ===== */
 document.getElementById("memory-search").addEventListener("input", renderMemories);
+document.querySelectorAll("#mem-seg button").forEach((b, i) => b.addEventListener("click", () => {
+  memFilter = b.dataset.f;
+  const seg = document.getElementById("mem-seg");
+  seg.style.setProperty("--i", i);
+  seg.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+  renderMemories();
+}));
 document.getElementById("letter-search").addEventListener("input", renderLetters);
 document.getElementById("memory-date").value = todayValue();
 document.getElementById("meet-date").value = getDates().meet || "";

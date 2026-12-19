@@ -100,8 +100,15 @@
 
   <section id="archive-page" class="page">
     <div class="pagehead"><h2>خاطرات</h2></div>
+    <p class="mem-sub" id="mem-sub"></p>
     <label class="sr" for="memory-search">جست‌وجو</label>
     <input id="memory-search" type="search" placeholder="جست‌وجو در خاطرات...">
+    <div class="seg" id="mem-seg" role="group" aria-label="فیلتر خاطرات">
+      <i class="seg-i" aria-hidden="true"></i>
+      <button type="button" data-f="all" class="on">همه</button>
+      <button type="button" data-f="fav">علاقه‌مندی</button>
+      <button type="button" data-f="month">این ماه</button>
+    </div>
     <div id="timeline"></div>
   </section>
 
