@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&family=Outfit:wght@200;300&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&family=Outfit:wght@200;300&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script>try{if(!localStorage.getItem("themeV2")){localStorage.setItem("theme","auto");localStorage.setItem("themeV2","1")}var t=localStorage.getItem("theme")||"auto";var d=t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.querySelector("meta[name=theme-color]").content=d?"#141218":"#FBF8FF"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 </head>
@@ -80,11 +80,10 @@
 <main>
   <section id="home-page" class="page active">
     <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20.2s-7.2-4.5-7.2-9.9A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 7.2 2.7c0 5.4-7.2 9.9-7.2 9.9z"/></svg></span><span class="brand-txt"><b class="brand-name">آرشیو خاطرات</b><span id="today" class="today"></span></span></div>
       <button id="profile-chip" class="chip-user" data-go="profile-page" type="button" aria-label="حساب من"><span id="avatar">؟</span><span id="user-name"></span></button>
-      <span id="today" class="today"></span>
-      <span class="bb-gap" aria-hidden="true"></span>
+      <button id="theme-btn" class="tb-theme" type="button" aria-label="تغییر حالت تیره و روشن"><svg class="tb-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="tb-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg></button>
     </header>
-    <button id="menu-btn" class="menu-btn" type="button" aria-label="منو" aria-expanded="false" aria-controls="drawer"><i></i><i></i><i></i></button>
     <h1>خاطراتی که <span class="hl">برایمان</span> می‌ماند</h1>
     <div class="hm-hero">
       <span class="hm-aura" aria-hidden="true"></span>
@@ -103,7 +102,7 @@
   </section>
 
   <section id="archive-page" class="page">
-    <div class="pagehead"><h2>خاطرات</h2></div>
+    <div class="pagehead"><h2>خاطرات</h2><button class="pill" data-go="add-page" type="button"><svg class="ic"><use href="#i-plus"/></svg>ثبت خاطره</button></div>
     <p class="mem-sub" id="mem-sub"></p>
     <label class="sr" for="memory-search">جست‌وجو</label>
     <input id="memory-search" type="search" placeholder="جست‌وجو در خاطرات...">
@@ -117,7 +116,7 @@
   </section>
 
   <section id="add-page" class="page">
-    <div class="pagehead"><h2>خاطرهٔ تازه</h2></div>
+    <div class="pagehead"><h2>خاطرهٔ تازه</h2><button class="ibtn" data-go="archive-page" type="button" aria-label="بازگشت"><svg class="ic"><use href="#i-back"/></svg></button></div>
     <p class="mem-sub">چیزی که نمی‌خوای فراموش بشه.</p>
     <form id="memory-form">
       <div class="fm-f"><label for="memory-title">عنوان</label>
@@ -371,26 +370,33 @@
   </section>
   <section id="music-page" class="page">
     <div class="pagehead"><h2>گوش دادن هم‌زمان</h2><button class="ibtn" data-go="together-page" type="button" aria-label="بازگشت"><svg class="ic"><use href="#i-back"/></svg></button></div>
+    <p class="mem-sub">یه آهنگ، دو نفر، یه لحظه.</p>
     <div class="w-slot" data-s="people"></div>
-    <div class="mu-stage" id="mu-stage">
-      <i class="mu-aur a1"></i><i class="mu-aur a2"></i>
-      <div class="mu-notes" aria-hidden="true"><i>♪</i><i>♫</i><i>♪</i><i>♫</i><i>♪</i><i>♫</i></div>
-      <div class="mu-disc" aria-hidden="true"><i></i></div>
-      <div id="mu-yt"></div>
-      <p id="mu-empty" class="mu-empty">لینک یه آهنگ رو بذار تا با هم گوش بدیم ♡</p>
-      <button id="mu-start" class="pill" type="button" hidden>برای شروع پخش بزن</button>
-      <div class="w-slot" data-s="stage"></div>
+    <div class="mu-card">
+      <div class="mu-stage" id="mu-stage">
+        <i class="mu-aur a1"></i><i class="mu-aur a2"></i>
+        <div class="mu-notes" aria-hidden="true"><i>♪</i><i>♫</i><i>♪</i><i>♫</i><i>♪</i><i>♫</i></div>
+        <div class="mu-disc" aria-hidden="true"><i></i></div>
+        <i class="mu-arm" aria-hidden="true"></i>
+        <div id="mu-yt"></div>
+        <p id="mu-empty" class="mu-empty">لینک یه آهنگ رو بذار تا با هم گوش بدیم ♡</p>
+        <button id="mu-start" class="pill" type="button" hidden>برای شروع پخش بزن</button>
+        <div class="w-slot" data-s="stage"></div>
+      </div>
+      <div class="mu-body">
+        <div class="mu-meta"><b id="mu-title">—</b><small id="mu-by"></small><div class="mu-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        <div class="mu-bar"><span id="mu-cur">۰:۰۰</span><input id="mu-seek" type="range" min="0" max="1000" value="0" aria-label="زمان آهنگ"><span id="mu-dur">۰:۰۰</span></div>
+        <div class="mu-ctl">
+          <button id="mu-back10" type="button" aria-label="ده ثانیه عقب"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5M4 4v4.5h4.5"/></svg><b>۱۰</b></button>
+          <button id="mu-play" class="mu-pp" type="button" aria-label="پخش یا توقف"><i></i></button>
+          <button id="mu-fwd10" type="button" aria-label="ده ثانیه جلو"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9L20 8.5M20 4v4.5h-4.5"/></svg><b>۱۰</b></button>
+        </div>
+      </div>
+      <div class="mu-foot"><div class="w-slot" data-s="react"></div></div>
     </div>
-    <div class="mu-meta"><b id="mu-title">—</b><small id="mu-by"></small><div class="mu-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-    <div class="mu-bar"><span id="mu-cur">۰:۰۰</span><input id="mu-seek" type="range" min="0" max="1000" value="0" aria-label="زمان آهنگ"><span id="mu-dur">۰:۰۰</span></div>
-    <div class="mu-ctl">
-      <button id="mu-back10" type="button" aria-label="ده ثانیه عقب">−۱۰</button>
-      <button id="mu-play" class="mu-pp" type="button" aria-label="پخش یا توقف"><i></i></button>
-      <button id="mu-fwd10" type="button" aria-label="ده ثانیه جلو">+۱۰</button>
-    </div>
-    <div class="w-slot" data-s="react"></div>
     <p id="mu-status" class="w-status"></p>
     <div class="w-slot" data-s="chat"></div>
+    <p class="mu-label">آهنگ تازه</p>
     <form id="mu-form" novalidate>
       <label class="sr" for="mu-url">لینک آهنگ</label>
       <div class="w-linkbox" id="mu-linkbox">
@@ -469,9 +475,9 @@
   <i class="nav-bubble" aria-hidden="true"></i>
   <button class="nav-item active" data-page="home-page" type="button" aria-label="خانه"><svg aria-hidden="true"><use href="#n-home"/></svg><span>خانه</span></button>
   <button class="nav-item" data-page="archive-page" type="button" aria-label="خاطرات"><svg aria-hidden="true"><use href="#n-album"/></svg><span>خاطرات</span></button>
-  <button class="nav-item" data-page="add-page" type="button" aria-label="خاطرهٔ جدید"><svg aria-hidden="true"><use href="#n-add"/></svg><span>ثبت</span></button>
   <button class="nav-item" data-page="letters-page" type="button" aria-label="نامه‌ها"><svg aria-hidden="true"><use href="#n-letter"/></svg><span>نامه‌ها</span></button>
   <button class="nav-item" data-page="favorites-page" type="button" aria-label="علاقه‌مندی"><svg aria-hidden="true"><use href="#n-heart"/></svg><span>علاقه‌مندی</span></button>
+  <button id="menu-btn" class="nav-menu" type="button" aria-label="منو" aria-expanded="false" aria-controls="drawer"><i></i><i></i><i></i></button>
 </nav>
 
 <div id="drawer" aria-hidden="true">
@@ -483,7 +489,6 @@
     <button class="sheet-item" data-go="ideas-page" type="button"><svg class="ic"><use href="#i-bulb"/></svg>صندوق پیشنهادات</button>
     <button class="sheet-item" data-go="movies-page" type="button"><svg class="ic"><use href="#i-film"/></svg>پلی‌لیست فیلم‌ها</button>
     <button class="sheet-item" data-go="together-page" type="button"><svg class="ic"><use href="#i-duo"/></svg>با هم، همین لحظه</button>
-    <div class="sheet-item sheet-row"><span>ظاهر</span><div class="seg" id="theme-seg"><button data-t="dark" type="button">تیره</button><button data-t="light" type="button">روشن</button><button data-t="auto" type="button">مثل گوشی</button></div></div>
   <button id="logout-btn" class="sheet-item danger" type="button"><svg class="ic"><use href="#i-out"/></svg>خروج از حساب</button>
   </aside>
 </div>

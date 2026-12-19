@@ -41,6 +41,7 @@ function showPage(pageId) {
 }
 document.querySelectorAll(".nav-item").forEach((btn) => {
   btn.addEventListener("click", () => {
+    if (document.body.classList.contains("menu-open")) setMenu(false);
     showPage(btn.dataset.page);
     btn.classList.remove("tap");
     void btn.offsetWidth;
@@ -55,7 +56,8 @@ const bubble = navEl.querySelector(".nav-bubble");
 const bub = { x: 0, w: 0, vx: 0, vw: 0, run: false, until: 0 };
 function bubbleTarget() {
   const a = navEl.querySelector(".nav-item.active");
-  return a && a.offsetWidth ? { x: a.offsetLeft, w: a.offsetWidth } : null;
+  const d = bubble.offsetHeight || 44;
+  return a && a.offsetWidth ? { x: a.offsetLeft + (a.offsetWidth - d) / 2, w: d } : null;
 }
 function bubbleDraw() {
   const s = Math.min(Math.abs(bub.vx) * 1.3, 30);
@@ -774,9 +776,22 @@ function applyTheme(t) {
   const dark = t === "dark" || (t === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
   document.querySelector("meta[name=theme-color]").content = dark ? "#141218" : "#FBF8FF";
+  const tb = document.getElementById("theme-btn");
+  if (tb) tb.setAttribute("aria-label", dark ? "تغییر به حالت روشن" : "تغییر به حالت تیره");
   document.querySelectorAll("#theme-seg button").forEach((b) => b.classList.toggle("on", b.dataset.t === t));
 }
 document.querySelectorAll("#theme-seg button").forEach((b) => b.addEventListener("click", () => { applyTheme(b.dataset.t); buzz(8); }));
+(function () {
+  const tb = document.getElementById("theme-btn");
+  if (!tb) return;
+  tb.addEventListener("click", () => {
+    const root = document.documentElement;
+    root.classList.add("theme-fade");
+    applyTheme(root.dataset.theme === "dark" ? "light" : "dark");
+    buzz(8);
+    setTimeout(() => root.classList.remove("theme-fade"), 500);
+  });
+})();
 (function () {
   let t = "auto";
   try { t = localStorage.getItem("theme") || "auto"; } catch (e) {}
