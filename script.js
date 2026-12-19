@@ -14,6 +14,7 @@ window.addEventListener("error", (e) => showToast("خطا: " + e.message, 7000))
 /* ===== PAGE NAVIGATION ===== */
 let watchFrom = "movies-page";
 let memFilter = "all";
+let letFilter = "all";
 function showPage(pageId) {
   const prevPage = (document.querySelector(".page.active") || {}).id;
   document.querySelectorAll(".page").forEach((p) =>
@@ -467,6 +468,13 @@ document.querySelectorAll("#mem-seg button").forEach((b, i) => b.addEventListene
   renderMemories();
 }));
 document.getElementById("letter-search").addEventListener("input", renderLetters);
+document.querySelectorAll("#let-seg button").forEach((b, i) => b.addEventListener("click", () => {
+  letFilter = b.dataset.f;
+  const seg = document.getElementById("let-seg");
+  seg.style.setProperty("--i", i);
+  seg.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+  renderLetters();
+}));
 document.getElementById("memory-date").value = todayValue();
 document.getElementById("meet-date").value = getDates().meet || "";
 document.getElementById("anniv-date").value = getDates().anniversary || "";
@@ -604,7 +612,7 @@ function makeLetter(m) {
   }
   const lb = h("div", "letter-body");
   lb.append(h("p", "", m.content));
-  c.append(head, lb);
+  c.append(h("span", "seal", "♥"), head, lb);
   cardBar(c, m, false);
   reveal(c);
   return c;
@@ -614,10 +622,25 @@ function renderLetters() {
   const box = document.getElementById("letters-list");
   box.textContent = "";
   const q = document.getElementById("letter-search").value.trim();
+  const uid = currentUser && currentUser.id;
   const all = getMemories().filter((m) => m.kind === "letter");
-  const list = all.filter((m) => !q || (m.title + " " + m.content).includes(q)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  let list = all.filter((m) => !q || (m.title + " " + m.content).includes(q));
+  if (letFilter === "in") list = list.filter((m) => m.by !== uid);
+  if (letFilter === "out") list = list.filter((m) => m.by === uid);
+  list.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const unread = all.filter((m) => m.by !== uid && isUnread(m)).length;
+  document.getElementById("let-sub").textContent = all.length ? faNum(all.length) + " نامه" + (unread ? " · " + faNum(unread) + " نخوانده" : "") : "";
   if (!list.length) {
-    box.append(h("p", "empty", q && all.length ? "نامه‌ای پیدا نشد." : "هنوز نامه‌ای نیست. اولین نامه را بنویس."));
+    const e = h("div", "mem-empty");
+    e.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="18" width="44" height="30" rx="6"/><path d="M12 22l20 14 20-14"/></svg>';
+    e.append(h("p", "", q ? "نامه‌ای پیدا نشد." : letFilter === "in" ? "هنوز نامه‌ای برایت نیامده." : letFilter === "out" ? "هنوز نامه‌ای ننوشته‌ای." : "هنوز نامه‌ای نیست. اولین نامه را بنویس."));
+    if (!all.length && !q) {
+      const w = h("button", "btn small", "نوشتن نامه");
+      w.type = "button";
+      w.addEventListener("click", () => showPage("write-letter-page"));
+      e.append(w);
+    }
+    box.append(e);
     return;
   }
   list.forEach((m) => box.append(makeLetter(m)));
@@ -1125,9 +1148,15 @@ function renderPartner() {
   const st = partnerStatus(presOther ? pi.pm : null);
   const card = h("button", "partner" + (st.online ? " online" : ""));
   card.type = "button";
-  const info = h("div");
-  info.append(h("b", "", pi.name), h("small", st.online ? "on" : "", st.text));
-  card.append(h("span", "av", pi.name.charAt(0).toUpperCase()), info);
+  card.style.setProperty("--pc", pi.p.color || "var(--ac)");
+  const avw = h("span", "pr-av");
+  avw.append(h("span", "av", pi.name.charAt(0).toUpperCase()));
+  if (st.online) for (let i = 0; i < 3; i++) avw.append(h("i", "pr-h", "♥"));
+  const info = h("div", "pr-info");
+  info.append(h("b", "", pi.name), h("small", st.online ? "on" : "", st.online ? "همین الان اینجاست ♡" : st.text));
+  const ecg = h("span", "pr-ecg");
+  ecg.innerHTML = '<svg viewBox="0 0 80 24" aria-hidden="true"><path class="base" pathLength="1" d="M0 12H24L29 5L36 19L41 12H80"/><path class="run" pathLength="1" d="M0 12H24L29 5L36 19L41 12H80"/></svg>';
+  card.append(avw, info, ecg);
   card.addEventListener("click", openPartner);
   box.append(card);
   document.getElementById("show-seen").checked = !presMine || presMeta(presMine).show !== false;

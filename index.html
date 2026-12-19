@@ -136,8 +136,15 @@
 
   <section id="letters-page" class="page">
     <div class="pagehead"><h2>نامه‌ها</h2><button class="pill" data-go="write-letter-page" type="button"><svg class="ic"><use href="#i-pen"/></svg>نوشتن نامه</button></div>
+    <p class="mem-sub" id="let-sub"></p>
     <label class="sr" for="letter-search">جست‌وجو در نامه‌ها</label>
     <input id="letter-search" type="search" placeholder="جست‌وجو در نامه‌ها...">
+    <div class="seg" id="let-seg" role="group" aria-label="فیلتر نامه‌ها">
+      <i class="seg-i" aria-hidden="true"></i>
+      <button type="button" data-f="all" class="on">همه</button>
+      <button type="button" data-f="in">دریافتی</button>
+      <button type="button" data-f="out">ارسالی</button>
+    </div>
     <div id="letters-list"></div>
   </section>
 
@@ -165,7 +172,7 @@
         <p id="pf-bio" class="pf-bio"></p>
         <div id="pf-chips" class="pf-chips"></div>
         <div class="pf-stats"><div><b id="pf-n1">۰</b><span>خاطره‌های من</span></div><div><b id="pf-n2">۰</b><span>نامه‌های من</span></div><div><b id="pf-n3">۰</b><span>روز با هم</span></div></div>
-        <button id="edit-profile" class="btn" type="button">ویرایش پروفایل</button>
+        <button id="edit-profile" class="btn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg>ویرایش</button>
       </div>
       <div class="panel" id="pf-info"></div>
     </div>
