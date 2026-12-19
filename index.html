@@ -156,13 +156,14 @@
 
   <section id="write-letter-page" class="page">
     <div class="pagehead"><h2>نامهٔ تازه</h2><button class="ibtn" data-go="letters-page" type="button" aria-label="بازگشت"><svg class="ic"><use href="#i-back"/></svg></button></div>
+    <p class="mem-sub">یه نامهٔ خصوصی، فقط برای همراهت.</p>
     <form id="letter-form">
-      <label for="letter-title">عنوان</label>
-      <input id="letter-title" type="text" placeholder="مثلاً: برای تو" required>
-      <label for="letter-content">متن نامه</label>
-      <textarea id="letter-content" rows="8" placeholder="هر چه در دل داری..." required></textarea>
-      <p class="label" style="margin-top:16px">رنگ هاله (اختیاری)</p>
-      <div class="swatches" id="let-sw"></div>
+      <div class="fm-f"><label for="letter-title">عنوان</label>
+      <input id="letter-title" type="text" placeholder="مثلاً: برای تو" required></div>
+      <div class="fm-f"><label for="letter-content">متن نامه</label>
+      <textarea id="letter-content" rows="8" placeholder="هر چه در دل داری..." required></textarea></div>
+      <div class="fm-f"><p class="label">رنگ هاله (اختیاری)</p>
+      <div class="swatches" id="let-sw"></div></div>
       <button class="btn" type="submit">ارسال نامه</button>
     </form>
   </section>
@@ -222,16 +223,19 @@
 
   <section id="movies-page" class="page">
     <div class="pagehead"><h2>پلی‌لیست فیلم‌ها</h2><button class="ibtn" data-go="home-page" type="button" aria-label="بازگشت"><svg class="ic"><use href="#i-back"/></svg></button></div>
+    <p class="mem-sub">فیلم‌هایی که با هم می‌بینیم.</p>
     <div class="mv-top">
       <svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="r0" cx="32" cy="32" r="26"/><circle id="mv-ring" class="r1" cx="32" cy="32" r="26"/></svg>
       <div><b id="mv-count">۰ از ۰</b><small>فیلم دیدیم</small></div>
       <button id="mv-pick" class="pill" type="button"><svg class="ic" aria-hidden="true"><use href="#i-popcorn"/></svg>امشب چی ببینیم؟</button>
     </div>
     <div class="mv-sky"><svg id="mv-sky-svg" viewBox="0 0 320 150" role="img" aria-label="آسمان فیلم‌های ما"></svg><p id="mv-sky-cap" class="sky-cap"></p></div>
-    <button class="btn" data-go="movie-add-page" type="button">افزودن فیلم</button>
-    <button class="btn ghost" data-go="watch-page" type="button">تماشای همزمان</button>
+    <div class="mv-actions">
+      <button class="btn" data-go="movie-add-page" type="button">افزودن فیلم</button>
+      <button class="btn ghost" data-go="watch-page" type="button">تماشای همزمان</button>
+    </div>
     <div id="mv-hero"></div>
-    <div class="seg mv-tabs" id="mv-tabs"><button data-tab="todo" class="on" type="button">می‌خوایم ببینیم</button><button data-tab="seen" type="button">دیدیم</button></div>
+    <div class="seg mv-tabs" id="mv-tabs"><i class="seg-i" aria-hidden="true"></i><button data-tab="todo" class="on" type="button">می‌خوایم ببینیم</button><button data-tab="seen" type="button">دیدیم</button></div>
     <div id="mv-list"></div>
   </section>
 
@@ -239,22 +243,31 @@
     <div class="pagehead"><h2 id="md-title"></h2><button class="ibtn" data-go="movies-page" type="button" aria-label="بازگشت"><svg class="ic"><use href="#i-back"/></svg></button></div>
     <p id="md-meta" class="tmeta"></p>
     <div id="md-view">
+      <div class="mv-tags" id="mv-tags"></div>
       <div class="mv-facts"><span id="mv-status" class="chip"></span><span id="mv-date" class="tmeta"></span></div>
-      <div id="mv-score" class="mv-score" hidden><b id="mv-score-n"></b><small>از ۵</small></div>
+      <div id="mv-score" class="mv-score" hidden>
+        <div class="ms-num"><b id="mv-score-n"></b><small>از ۵</small></div>
+        <div class="ms-side"><div class="ms-stars" id="mv-score-stars"></div><span id="mv-score-word"></span></div>
+      </div>
       <p class="label">توضیحات</p>
       <p id="mv-notes" class="mv-notes"></p>
       <button id="md-edit-btn" class="btn" type="button">ویرایش</button>
     </div>
     <div id="md-edit" hidden>
-      <div class="seg full" id="md-seen"><button data-s="0" type="button">هنوز ندیدیم</button><button data-s="1" type="button">دیدیم</button></div>
+      <div class="fm-f"><p class="label">وضعیت</p>
+      <div class="seg full" id="md-seen"><i class="seg-i" aria-hidden="true"></i><button data-s="0" type="button">هنوز ندیدیم</button><button data-s="1" type="button">دیدیم</button></div></div>
       <div id="md-seen-box" hidden>
-        <label>تاریخ دیدن</label>
-        <input id="md-date" type="hidden"><button class="dp" type="button" data-for="md-date"><span class="dp-t"></span><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg></button>
-        <p class="label" style="margin-top:16px">امتیاز</p>
-        <div id="md-rate"></div>
+        <div class="fm-f"><label>تاریخ دیدن</label>
+        <input id="md-date" type="hidden"><button class="dp" type="button" data-for="md-date"><span class="dp-t"></span><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg></button></div>
+        <div class="fm-f"><p class="label">امتیاز</p>
+        <div id="md-rate"></div></div>
       </div>
-      <label for="md-notes">توضیحات</label>
-      <textarea id="md-notes" rows="5" placeholder="چی دوست داشتی؟ چه حسی داشت؟"></textarea>
+      <div class="fm-f"><p class="label">نوع</p><div class="chips" id="md-type"></div></div>
+      <div class="fm-f"><p class="label">ژانر (تا ۳ تا)</p><div class="chips" id="md-genre"></div></div>
+      <div class="fm-f"><label for="md-platform">کجا ببینیم؟ (اختیاری)</label>
+      <input id="md-platform" type="text" placeholder="مثلاً: نتفلیکس یا فیلیمو"></div>
+      <div class="fm-f"><label for="md-notes">توضیحات</label>
+      <textarea id="md-notes" rows="5" placeholder="چی دوست داشتی؟ چه حسی داشت؟"></textarea></div>
       <button id="md-save" class="btn" type="button">ذخیره</button>
       <button id="md-cancel" class="btn ghost" type="button">انصراف</button>
       <button id="md-del" class="btn ghost" type="button">حذف این فیلم</button>
@@ -263,11 +276,16 @@
 
   <section id="movie-add-page" class="page">
     <div class="pagehead"><h2>فیلم تازه</h2><button class="ibtn" data-go="movies-page" type="button" aria-label="بازگشت"><svg class="ic"><use href="#i-back"/></svg></button></div>
+    <p class="mem-sub">فیلم یا سریالی که دوست داریم با هم ببینیم.</p>
     <form id="movie-form">
-      <label for="movie-title">فیلم تازه</label>
-      <input id="movie-title" type="text" placeholder="اسم فیلم" required>
-      <label for="movie-year">سال (اختیاری)</label>
-      <input id="movie-year" type="text" inputmode="numeric" placeholder="مثلاً ۲۰۱۴">
+      <div class="fm-f"><label for="movie-title">اسم فیلم یا سریال</label>
+      <input id="movie-title" type="text" placeholder="اسم فیلم" required></div>
+      <div class="fm-f"><label for="movie-year">سال (اختیاری)</label>
+      <input id="movie-year" type="text" inputmode="numeric" placeholder="مثلاً ۲۰۱۴"></div>
+      <div class="fm-f"><p class="label">نوع</p><div class="chips" id="mf-type"></div></div>
+      <div class="fm-f"><p class="label">ژانر (تا ۳ تا، اختیاری)</p><div class="chips" id="mf-genre"></div></div>
+      <div class="fm-f"><label for="movie-platform">کجا ببینیم؟ (اختیاری)</label>
+      <input id="movie-platform" type="text" placeholder="مثلاً: نتفلیکس یا فیلیمو"></div>
       <button class="btn" type="submit">افزودن به لیست</button>
     </form>
   </section>
@@ -389,6 +407,7 @@
   </section>
   <section id="watch-page" class="page">
     <div class="pagehead"><h2>تماشای همزمان</h2><button class="ibtn" id="w-back" type="button" aria-label="بازگشت"><svg class="ic"><use href="#i-back"/></svg></button></div>
+    <p class="mem-sub">با هم، هم‌زمان، انگار کنار همیم.</p>
     <div class="w-slot" data-s="people"><div class="w-people" id="w-people"></div>
     <div class="w-pcard" id="w-pcard" hidden></div></div>
     <div class="watch-stage" id="w-stage">
@@ -397,11 +416,15 @@
       <button id="w-start" class="pill" type="button" hidden>برای شروع پخش بزن</button>
       <div class="w-slot" data-s="stage"><div id="w-fx" aria-hidden="true"></div>
       <div id="w-float" aria-hidden="true"></div></div>
+      <div class="w-tools">
+        <button class="wt wt-chat" id="w-chat-btn" type="button" aria-label="نمایش چت" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16a1 1 0 0 1 1 1V16a1 1 0 0 1-1 1H10l-4.5 3.5V17H4a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1z"/></svg><b id="w-chat-badge" hidden></b></button>
+        <button class="wt" id="w-fs" type="button" aria-label="تمام‌صفحه"><svg class="ic fs-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="ic fs-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
+      </div>
     </div>
     <div class="w-slot" data-s="react"><div class="w-react" id="w-react"></div></div>
     <p id="w-status" class="w-status"></p>
     <div class="w-slot" data-s="chat"><section class="w-chat" id="w-chat-sec" aria-label="چت">
-      <div class="w-chat-head"><b>چت</b><small>موقت؛ با بستن برنامه پاک می‌شه</small></div>
+      <div class="w-chat-head"><b>چت</b><small>موقت؛ با بستن برنامه پاک می‌شه</small><button class="w-chat-x" id="w-chat-x" type="button" aria-label="بستن چت">×</button></div>
       <div class="w-chat-list" id="w-chat-list"></div>
       <form class="w-chat-form" id="w-chat-form" autocomplete="off">
         <label class="sr" for="w-chat-input">پیام</label>

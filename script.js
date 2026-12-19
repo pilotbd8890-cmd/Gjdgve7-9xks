@@ -1246,10 +1246,10 @@ let pickTimer;
 function movieOf(m) {
   let x = {};
   try { x = JSON.parse(m.content) || {}; } catch (e) {}
-  return { id: m.id, title: m.title, y: x.y || "", r: x.r || 0, w: x.w || "", n: x.n || "", d: x.d || "", seen: m.favorite, by: m.by };
+  return { id: m.id, title: m.title, y: x.y || "", r: x.r || 0, w: x.w || "", n: x.n || "", d: x.d || "", t: x.t || "", g: Array.isArray(x.g) ? x.g : [], p: x.p || "", seen: m.favorite, by: m.by };
 }
 async function saveMovie(m, patch, seen) {
-  const meta = { y: m.y, n: m.n, r: patch.r !== undefined ? patch.r : m.r, w: patch.w !== undefined ? patch.w : m.w, d: patch.d !== undefined ? patch.d : m.d };
+  const meta = { y: m.y, n: m.n, t: patch.t !== undefined ? patch.t : m.t, g: patch.g !== undefined ? patch.g : m.g, p: patch.p !== undefined ? patch.p : m.p, r: patch.r !== undefined ? patch.r : m.r, w: patch.w !== undefined ? patch.w : m.w, d: patch.d !== undefined ? patch.d : m.d };
   const upd = { content: JSON.stringify(meta) };
   if (seen !== undefined) upd.favorite = seen;
   const { error } = await sb.from("memories").update(upd).eq("id", m.id);
@@ -1264,6 +1264,40 @@ async function saveMovie(m, patch, seen) {
   return true;
 }
 let mdCur = null, mdR = 0, mdEdit = false, mdSeen = false;
+const MOVIE_TYPES = ["فیلم", "سریال", "انیمیشن", "مستند"];
+const MOVIE_GENRES = ["درام", "عاشقانه", "کمدی", "اکشن", "علمی‌تخیلی", "فانتزی", "ترسناک", "معمایی", "جنایی", "ماجراجویی", "تاریخی", "موزیکال"];
+const RATE_WORDS = ["ستاره‌ها رو لمس کن", "دوست نداشتیم", "بد نبود", "خوب بود", "خیلی خوب بود", "عاشقش شدیم ♡"];
+const STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2l-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z"/></svg>';
+function chipPicker(box, options, multi, max) {
+  const st = { v: multi ? [] : "" };
+  function paint() {
+    box.querySelectorAll(".cp").forEach((b) => b.classList.toggle("on", multi ? st.v.indexOf(b.textContent) >= 0 : st.v === b.textContent));
+  }
+  options.forEach((o) => {
+    const b = h("button", "cp", o);
+    b.type = "button";
+    b.addEventListener("click", () => {
+      if (multi) {
+        const i = st.v.indexOf(o);
+        if (i >= 0) st.v.splice(i, 1);
+        else if (st.v.length < max) st.v.push(o);
+        else { buzz(20); return; }
+      } else {
+        st.v = st.v === o ? "" : o;
+      }
+      paint();
+      buzz(8);
+    });
+    box.append(b);
+  });
+  st.set = (v) => { st.v = multi ? (v || []).slice() : (v || ""); paint(); };
+  st.get = () => (multi ? st.v.slice() : st.v);
+  return st;
+}
+const addType = chipPicker(document.getElementById("mf-type"), MOVIE_TYPES, false, 1);
+const addGenre = chipPicker(document.getElementById("mf-genre"), MOVIE_GENRES, true, 3);
+const mdType = chipPicker(document.getElementById("md-type"), MOVIE_TYPES, false, 1);
+const mdGenre = chipPicker(document.getElementById("md-genre"), MOVIE_GENRES, true, 3);
 function hashOf(s) {
   let x = 0;
   for (const c of s) x = (x * 31 + c.charCodeAt(0)) >>> 0;
@@ -1281,10 +1315,12 @@ function ticket(m, n) {
   const who = m.n || (m.by === (currentUser && currentUser.id) ? myName() : "");
   const body = h("div", "tbody");
   body.append(h("h3", "", m.title), h("p", "tmeta", [m.y, who ? "پیشنهاد " + who : ""].filter(Boolean).join(" · ")));
+  const kinds = [m.t, (m.g || []).join("، ")].filter(Boolean).join(" · ");
+  if (kinds) body.append(h("p", "tmeta tkind", kinds));
   if (m.seen) body.append(h("p", "tmeta", m.w ? "دیده‌شده در " + faDate(m.w) : "دیده‌شده"));
   const side = h("div", "tscore");
   if (m.seen) {
-    if (m.r) side.append(h("b", "", faNum(m.r)), h("small", "", "از ۵"));
+    if (m.r) side.append(h("b", "", faNum(m.r)), h("small", "", "★"));
     else side.append(h("b", "", "✓"));
   }
   t.append(poster, body, side);
@@ -1346,36 +1382,29 @@ function playMvIntro() {
   introTimer = setTimeout(closeIntro, 2800);
 }
 document.getElementById("mv-intro").addEventListener("click", closeIntro);
-function renderRate() {
+function renderRate(anim) {
   const box = document.getElementById("md-rate");
-  box.className = "";
   box.textContent = "";
-  if (mdR > 0 && !mdEdit) {
-    const b = h("button", "rate-num");
-    b.type = "button";
-    b.setAttribute("aria-label", "تغییر امتیاز");
-    b.append(h("b", "", faNum(mdR)), h("small", "", "از ۵"));
-    b.addEventListener("click", () => { mdEdit = true; buzz(8); renderRate(); });
-    box.append(b);
-    return;
-  }
+  const row = h("div", "rate-stars");
   for (let i = 1; i <= 5; i++) {
-    const s = h("button", "hrt" + (i <= mdR ? " on" : ""), "★");
+    const s = h("button", "rs" + (i <= mdR ? " on" : "") + (anim && i <= mdR ? " pop" : ""));
     s.type = "button";
-    s.setAttribute("aria-label", "امتیاز " + i);
+    s.innerHTML = STAR_SVG;
+    s.style.setProperty("--k", i - 1);
+    s.setAttribute("aria-label", "امتیاز " + faNum(i));
     s.addEventListener("click", () => {
       mdR = i;
       buzz([10, 30, 10]);
-      box.querySelectorAll(".hrt").forEach((x, k) => x.classList.toggle("on", k < i));
-      box.classList.add("fade");
-      setTimeout(() => { mdEdit = false; renderRate(); }, 450);
+      renderRate(true);
     });
-    box.append(s);
+    row.append(s);
   }
+  box.append(row, h("span", "rate-word", RATE_WORDS[mdR]));
 }
 function setSeenUI(v) {
   mdSeen = v;
   document.querySelectorAll("#md-seen button").forEach((b) => b.classList.toggle("on", (b.dataset.s === "1") === v));
+  document.getElementById("md-seen").style.setProperty("--i", v ? 1 : 0);
   document.getElementById("md-seen-box").hidden = !v;
   const d = document.getElementById("md-date");
   if (v && !d.value) d.value = todayValue();
@@ -1384,10 +1413,24 @@ function showMovieView() {
   const m = mdCur;
   document.getElementById("md-view").hidden = false;
   document.getElementById("md-edit").hidden = true;
+  const tg = document.getElementById("mv-tags");
+  tg.textContent = "";
+  if (m.t) tg.append(h("span", "mv-tag type", m.t));
+  (m.g || []).forEach((g) => tg.append(h("span", "mv-tag", g)));
+  if (m.p) tg.append(h("span", "mv-tag plat", m.p));
   document.getElementById("mv-status").textContent = m.seen ? "دیده‌شده" : "می‌خوایم ببینیم";
   document.getElementById("mv-date").textContent = m.seen && m.w ? faDate(m.w) : "";
   document.getElementById("mv-score").hidden = !(m.seen && m.r);
   document.getElementById("mv-score-n").textContent = faNum(m.r || 0);
+  const ss = document.getElementById("mv-score-stars");
+  ss.textContent = "";
+  for (let i = 1; i <= 5; i++) {
+    const s = h("span", "st" + (i <= (m.r || 0) ? " on" : ""));
+    s.innerHTML = STAR_SVG;
+    s.style.setProperty("--k", i - 1);
+    ss.append(s);
+  }
+  document.getElementById("mv-score-word").textContent = RATE_WORDS[m.r || 0];
   const nt = document.getElementById("mv-notes");
   nt.textContent = m.d || "توضیحی ثبت نشده.";
   nt.classList.toggle("empty-note", !m.d);
@@ -1397,6 +1440,9 @@ function enterMovieEdit() {
   mdR = m.r || 0;
   mdEdit = false;
   document.getElementById("md-notes").value = m.d || "";
+  mdType.set(m.t);
+  mdGenre.set(m.g);
+  document.getElementById("md-platform").value = m.p || "";
   document.getElementById("md-date").value = m.w || "";
   const del = document.getElementById("md-del");
   del.dataset.sure = "";
@@ -1423,6 +1469,9 @@ document.getElementById("md-save").addEventListener("click", async () => {
   if (!mdCur) return;
   const ok = await saveMovie(mdCur, {
     d: document.getElementById("md-notes").value.trim(),
+    t: mdType.get(),
+    g: mdGenre.get(),
+    p: document.getElementById("md-platform").value.trim(),
     r: mdSeen ? mdR : 0,
     w: mdSeen ? document.getElementById("md-date").value : ""
   }, mdSeen);
@@ -1456,6 +1505,7 @@ function renderMovies() {
   document.getElementById("mvh-text").textContent = total ? "پلی‌لیست فیلم‌ها · " + faNum(seen) + " از " + faNum(total) + " دیدیم" : "پلی‌لیست فیلم‌های ما";
   document.getElementById("mvh-fill").style.width = (total ? (seen / total) * 100 : 0) + "%";
   document.querySelectorAll("#mv-tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === mvTab));
+  document.getElementById("mv-tabs").style.setProperty("--i", mvTab === "seen" ? 1 : 0);
   const box = document.getElementById("mv-list");
   box.textContent = "";
   const list = moviesCache.filter((m) => m.seen === (mvTab === "seen"));
@@ -1484,7 +1534,7 @@ document.getElementById("movie-form").addEventListener("submit", async (e) => {
   if (!title) return;
   const { data, error } = await sb
     .from("memories")
-    .insert({ title: title, content: JSON.stringify({ y: y, n: myName() }), memory_date: todayValue(), created_by: currentUser.id, kind: "movie" })
+    .insert({ title: title, content: JSON.stringify({ y: y, n: myName(), t: addType.get(), g: addGenre.get(), p: document.getElementById("movie-platform").value.trim() }), memory_date: todayValue(), created_by: currentUser.id, kind: "movie" })
     .select()
     .single();
   if (error) {
@@ -1493,6 +1543,8 @@ document.getElementById("movie-form").addEventListener("submit", async (e) => {
   }
   moviesCache.push(movieOf(fromRow(data)));
   e.target.reset();
+  addType.set("");
+  addGenre.set([]);
   mvTab = "todo";
   buzz([10, 30, 10]);
   renderMovies();
@@ -1754,10 +1806,12 @@ function mountSource(src, after) {
   wSrcUrl = src.url;
   wLastAt = 0;
   document.getElementById("w-empty").hidden = true;
+  document.getElementById("w-stage").classList.add("has-src");
   if (src.kind === "file") {
     const v = document.createElement("video");
     v.src = src.url;
     v.controls = true;
+    v.controlsList = "nofullscreen";
     v.preload = "metadata";
     v.setAttribute("playsinline", "");
     box.append(v);
@@ -1782,7 +1836,7 @@ function mountSource(src, after) {
     loadYT(() => {
       const p = new window.YT.Player("yt-host", {
         videoId: src.id,
-        playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
+        playerVars: { playsinline: 1, rel: 0, modestbranding: 1, fs: 0 },
         events: {
           onReady: () => { wPlayer.ready = true; if (after) after(); },
           onStateChange: (e) => { if (e.data === 1) wLocal(true); else if (e.data === 2) wLocal(false); }
@@ -2020,12 +2074,81 @@ function wFloat(text, mine) {
   box.append(f);
   setTimeout(() => f.remove(), 5000);
 }
+/* ===== حالت سینما: تمام‌صفحه و چت داخل پلیر ===== */
+const wCin = { on: false, chat: false, unread: 0, native: false };
+function wCinFs() {
+  return document.fullscreenElement || document.webkitFullscreenElement || null;
+}
+function wCinBadge() {
+  const b = document.getElementById("w-chat-badge");
+  b.hidden = !wCin.unread;
+  b.textContent = faNum(Math.min(wCin.unread, 9)) + (wCin.unread > 9 ? "+" : "");
+}
+function wCinChat(open) {
+  wCin.chat = open;
+  document.getElementById("w-stage").classList.toggle("chat-open", open);
+  const btn = document.getElementById("w-chat-btn");
+  btn.setAttribute("aria-expanded", open ? "true" : "false");
+  btn.setAttribute("aria-label", open ? "بستن چت" : "نمایش چت");
+  if (open) {
+    wCin.unread = 0;
+    wCinBadge();
+    wRenderChat();
+  }
+}
+function wCinEnter() {
+  if (wCin.on) return;
+  const st = document.getElementById("w-stage");
+  wCin.on = true;
+  st.classList.add("cin");
+  document.body.classList.add("w-cin");
+  st.append(document.getElementById("w-chat-sec"));
+  const rq = st.requestFullscreen || st.webkitRequestFullscreen;
+  if (rq) {
+    try {
+      const p = rq.call(st);
+      if (p && p.then) p.then(() => { try { screen.orientation.lock("landscape").catch(() => {}); } catch (e) {} }).catch(() => {});
+    } catch (e) {}
+  }
+  buzz(10);
+}
+function wCinExit() {
+  if (!wCin.on) return;
+  wCin.on = false;
+  wCin.native = false;
+  wCinChat(false);
+  document.getElementById("w-stage").classList.remove("cin");
+  document.body.classList.remove("w-cin");
+  if (wCinFs()) {
+    try {
+      const ex = document.exitFullscreen || document.webkitExitFullscreen;
+      const r = ex.call(document);
+      if (r && r.catch) r.catch(() => {});
+    } catch (e) {}
+  }
+  try { screen.orientation.unlock(); } catch (e) {}
+  const slot = document.querySelector('#watch-page .w-slot[data-s="chat"]');
+  if (slot) slot.append(document.getElementById("w-chat-sec"));
+  wRenderChat();
+}
+function wCinSync() {
+  if (wCinFs()) { wCin.native = true; return; }
+  if (wCin.on && wCin.native) wCinExit();
+}
+document.addEventListener("fullscreenchange", wCinSync);
+document.addEventListener("webkitfullscreenchange", wCinSync);
+document.getElementById("w-fs").addEventListener("click", () => { if (wCin.on) wCinExit(); else wCinEnter(); });
+document.getElementById("w-chat-btn").addEventListener("click", () => { wCinChat(!wCin.chat); buzz(8); });
+document.getElementById("w-chat-x").addEventListener("click", () => wCinChat(false));
 function wChatPush(m) {
   wMsgs.push(m);
   if (wMsgs.length > 60) wMsgs.shift();
   wRenderChat();
   wFloat(m.text, m.mine);
-  if (!m.mine) buzz(10);
+  if (!m.mine) {
+    buzz(10);
+    if (wCin.on && !wCin.chat) { wCin.unread++; wCinBadge(); }
+  }
 }
 document.getElementById("w-chat-form").addEventListener("submit", (e) => {
   e.preventDefault();
@@ -2084,6 +2207,7 @@ function startWatch() {
   wTimer = setInterval(wTick, 1500);
 }
 function stopWatch() {
+  wCinExit();
   wSocialOff();
   clearInterval(wTimer);
   wTimer = null;
