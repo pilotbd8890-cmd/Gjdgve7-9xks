@@ -24,6 +24,7 @@ function showPage(pageId) {
   document.body.classList.toggle("sky-on", ["movies-page", "movie-page", "movie-add-page", "watch-page", "together-page", "music-page"].indexOf(pageId) >= 0);
   if (prevPage === "watch-page" && pageId !== "watch-page") stopWatch();
   if (prevPage === "music-page" && pageId !== "music-page") stopMusic();
+  if (pageId === "together-page") renderTogether();
   if (pageId === "watch-page") { watchFrom = prevPage === "together-page" ? "together-page" : "movies-page"; startWatch(); }
   if (pageId === "music-page") startMusic();
   if (pageId === "movies-page" && ["movies-page", "movie-page", "movie-add-page", "watch-page"].indexOf(prevPage) < 0) playMvIntro();
@@ -82,6 +83,7 @@ function bubbleStep() {
   requestAnimationFrame(bubbleStep);
 }
 function bubbleGo() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { bubbleSnap(); return; }
   const t = bubbleTarget();
   bubble.classList.toggle("on", !!t);
   if (!t) return;
@@ -285,9 +287,22 @@ function renderMemories() {
   const emptyText = q ? "چیزی پیدا نشد." : memFilter === "fav" ? "با زدن ♡ روی هر خاطره، اینجا جمع می‌شود." : memFilter === "month" ? "این ماه هنوز خاطره‌ای ثبت نکرده‌اید." : "هنوز خاطره‌ای نداری. اولین را ثبت کن.";
   fillTimeline(document.getElementById("timeline"), list, emptyText, !all.length && !q);
 }
+function favEmpty(box) {
+  const e = h("div", "mem-empty");
+  e.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 52S10 39 10 24a12 12 0 0 1 22-6 12 12 0 0 1 22 6c0 15-22 28-22 28z"/></svg>';
+  e.append(h("p", "", "هنوز علاقه‌مندی‌ای نداری. ♡ روی هر خاطره را بزن تا اینجا جمع شود."));
+  const b = h("button", "btn small", "دیدن خاطرات");
+  b.type = "button";
+  b.addEventListener("click", () => showPage("archive-page"));
+  e.append(b);
+  box.append(e);
+}
 function renderFavorites() {
   const favs = getMemories().filter((m) => m.favorite).sort(byDateDesc);
-  fillList(document.getElementById("all-favorites"), favs, "با زدن ♡ روی هر خاطره، اینجا جمع می‌شود.", true);
+  const allBox = document.getElementById("all-favorites");
+  if (favs.length) fillList(allBox, favs, "", true);
+  else { allBox.textContent = ""; favEmpty(allBox); }
+  document.getElementById("fav-sub").textContent = favs.length ? faNum(favs.length) + " خاطرهٔ خاص" : "";
   fillList(document.getElementById("favorites-grid"), favs.slice(0, 3), "هنوز علاقه‌مندی‌ای نداری.", false);
 }
 async function toggleFavorite(id) {
@@ -563,30 +578,6 @@ document.getElementById("save-profile").addEventListener("click", async () => {
   buzz(15);
   showToast("پروفایل ذخیره شد ♡");
 });
-(function scrollIndicator() {
-  const bar = document.getElementById("sbar");
-  const thumb = bar.firstElementChild;
-  let t;
-  function update() {
-    const de = document.documentElement;
-    const max = de.scrollHeight - window.innerHeight;
-    if (max < 40) { bar.classList.remove("on"); return; }
-    const H = bar.clientHeight;
-    const ph = Math.max(36, H * window.innerHeight / de.scrollHeight);
-    thumb.style.height = ph + "px";
-    thumb.style.top = (H - ph) * (window.scrollY / max) + "px";
-    bar.classList.add("on");
-    clearTimeout(t);
-    t = setTimeout(() => bar.classList.remove("on"), 900);
-  }
-  let ticking = false;
-  window.addEventListener("scroll", () => {
-    if (!ticking) {
-      ticking = true;
-      requestAnimationFrame(() => { update(); ticking = false; });
-    }
-  }, { passive: true });
-})();
 
 /* ===== LETTERS (نامه‌ها) ===== */
 function makeLetter(m) {
@@ -958,6 +949,8 @@ function swSet(id, c) {
   const box = document.getElementById(id);
   box.dataset.value = c || "";
   box.querySelectorAll("button").forEach((b) => b.classList.toggle("on", !!c && b.dataset.c === c));
+  const fm = box.closest("form");
+  if (fm) fm.style.setProperty("--halo", c || "transparent");
   const tr = box.previousElementSibling;
   const hit = PASTELS.find((p) => p[0] === c);
   tr.querySelector(".sw-dot").style.background = c || "transparent";
@@ -1141,6 +1134,19 @@ function partnerStatus(pm) {
   if (pm && pm.t) { const s = agoText(pm.t); return { text: s, online: s === "آنلاین" }; }
   return { text: "هنوز وارد نشده", online: false };
 }
+function renderTogether() {
+  const pair = document.getElementById("tw-pair");
+  if (!pair) return;
+  const pi = partnerInfo();
+  const st = partnerStatus(presOther ? pi.pm : null);
+  const me = (myProf && myProf.name) || document.getElementById("user-name").textContent || "؟";
+  document.getElementById("tw-me").textContent = me.charAt(0).toUpperCase();
+  document.getElementById("tw-them").textContent = pi.name.charAt(0).toUpperCase();
+  pair.style.setProperty("--c1", (myProf && myProf.color) || "var(--ac)");
+  pair.style.setProperty("--c2", pi.p.color || "#A8BEFF");
+  pair.classList.toggle("on", !!st.online);
+  document.getElementById("tw-state").textContent = st.online ? pi.name + " همین الان اینجاست؛ شروع کنید ♡" : pi.name + " الان داخل برنامه نیست. برای پخش هم‌زمان، هر دو باید اینجا باشید.";
+}
 function renderPartner() {
   const box = document.getElementById("partner-card");
   box.textContent = "";
@@ -1159,6 +1165,7 @@ function renderPartner() {
   card.append(avw, info, ecg);
   card.addEventListener("click", openPartner);
   box.append(card);
+  renderTogether();
   document.getElementById("show-seen").checked = !presMine || presMeta(presMine).show !== false;
   if (document.getElementById("partner-page").classList.contains("active")) renderPartnerPage();
 }

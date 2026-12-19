@@ -22,6 +22,11 @@
 </head>
 <body class="logged-out">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="n-home" viewBox="0 0 24 24"><path style="fill:currentColor;fill-opacity:var(--fo,0)" d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5H5.5A1.5 1.5 0 0 1 4 19z"/></symbol>
+<symbol id="n-album" viewBox="0 0 24 24"><rect style="fill:currentColor;fill-opacity:var(--fo,0)" x="3.5" y="5" width="17" height="14" rx="3.5"/><path fill="none" d="M4 16.2l4.3-3.7a1.5 1.5 0 0 1 2 0l3.2 3 1.8-1.6a1.5 1.5 0 0 1 2 0l2.7 2.3"/><circle fill="none" cx="9" cy="9.6" r="1.4"/></symbol>
+<symbol id="n-add" viewBox="0 0 24 24"><circle style="fill:currentColor;fill-opacity:var(--fo,0)" cx="12" cy="12" r="8.5"/><path fill="none" d="M12 8.5v7M8.5 12h7"/></symbol>
+<symbol id="n-letter" viewBox="0 0 24 24"><rect style="fill:currentColor;fill-opacity:var(--fo,0)" x="3.5" y="5.5" width="17" height="13" rx="3.5"/><path fill="none" d="M4.5 8.4l7.5 5.2 7.5-5.2"/></symbol>
+<symbol id="n-heart" viewBox="0 0 24 24"><path style="fill:currentColor;fill-opacity:var(--fo,0)" d="M12 19.6s-7.5-4.6-7.5-10.1A4.3 4.3 0 0 1 12 6.8a4.3 4.3 0 0 1 7.5 2.7c0 5.5-7.5 10.1-7.5 10.1z"/></symbol>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
 <symbol id="i-box" viewBox="0 0 24 24"><path d="M4 8h16v12H4zM3 4h18v4H3zM10 12h4"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -58,7 +63,6 @@
 <div id="loading" class="show" role="status" aria-label="در حال بارگذاری">
   <span class="dots"><i></i><i></i><i></i></span>
 </div>
-<div id="sbar" aria-hidden="true"><i></i></div>
 
 <section id="login-page">
   <div class="logo" aria-hidden="true"><svg><use href="#i-heart"/></svg></div>
@@ -114,23 +118,25 @@
 
   <section id="add-page" class="page">
     <div class="pagehead"><h2>خاطرهٔ تازه</h2></div>
+    <p class="mem-sub">چیزی که نمی‌خوای فراموش بشه.</p>
     <form id="memory-form">
-      <label for="memory-title">عنوان</label>
-      <input id="memory-title" type="text" placeholder="مثلاً: اولین سفر ما" required>
-      <label for="memory-date">تاریخ</label>
-      <input id="memory-date" type="hidden"><button class="dp" type="button" data-for="memory-date"><span class="dp-t"></span><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg></button>
-      <label for="memory-content">متن خاطره</label>
-      <textarea id="memory-content" rows="6" placeholder="چه اتفاقی افتاد؟" required></textarea>
-      <label for="media-upload">عکس، ویدئو یا صدا (به‌زودی)</label>
-      <input id="media-upload" type="file" accept="image/*,video/*,audio/*" multiple disabled>
-      <p class="label" style="margin-top:16px">رنگ هاله (اختیاری)</p>
-      <div class="swatches" id="mem-sw"></div>
+      <div class="fm-f"><label for="memory-title">عنوان</label>
+      <input id="memory-title" type="text" placeholder="مثلاً: اولین سفر ما" required></div>
+      <div class="fm-f"><label for="memory-date">تاریخ</label>
+      <input id="memory-date" type="hidden"><button class="dp" type="button" data-for="memory-date"><span class="dp-t"></span><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg></button></div>
+      <div class="fm-f"><label for="memory-content">متن خاطره</label>
+      <textarea id="memory-content" rows="6" placeholder="چه اتفاقی افتاد؟" required></textarea></div>
+      <div class="fm-f"><label for="media-upload">عکس، ویدئو یا صدا (به‌زودی)</label>
+      <input id="media-upload" type="file" accept="image/*,video/*,audio/*" multiple disabled></div>
+      <div class="fm-f"><p class="label">رنگ هاله (اختیاری)</p>
+      <div class="swatches" id="mem-sw"></div></div>
       <button class="btn" type="submit">ثبت خاطره</button>
     </form>
   </section>
 
   <section id="favorites-page" class="page">
     <div class="pagehead"><h2>علاقه‌مندی‌ها</h2></div>
+    <p class="mem-sub" id="fav-sub"></p>
     <div id="all-favorites"></div>
   </section>
 
@@ -269,16 +275,16 @@
   <section id="edit-page" class="page">
     <div class="pagehead"><h2 id="edit-heading">ویرایش</h2><button id="edit-back" class="ibtn" type="button" aria-label="بازگشت"><svg class="ic"><use href="#i-back"/></svg></button></div>
     <form id="edit-form">
-      <label for="edit-title">عنوان</label>
-      <input id="edit-title" type="text" required>
-      <div id="edit-date-box">
-        <label>تاریخ</label>
+      <div class="fm-f"><label for="edit-title">عنوان</label>
+      <input id="edit-title" type="text" required></div>
+      <div id="edit-date-box" class="fm-f">
+        <label for="edit-date">تاریخ</label>
         <input id="edit-date" type="hidden"><button class="dp" type="button" data-for="edit-date"><span class="dp-t"></span><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg></button>
       </div>
-      <label for="edit-content">متن</label>
-      <textarea id="edit-content" rows="8" required></textarea>
-      <p class="label" style="margin-top:16px">رنگ هاله (اختیاری)</p>
-      <div class="swatches" id="edit-sw"></div>
+      <div class="fm-f"><label for="edit-content">متن</label>
+      <textarea id="edit-content" rows="8" required></textarea></div>
+      <div class="fm-f"><p class="label">رنگ هاله (اختیاری)</p>
+      <div class="swatches" id="edit-sw"></div></div>
       <button class="btn" type="submit">ذخیره تغییرات</button>
       <button id="edit-cancel" class="btn ghost" type="button">انصراف</button>
     </form>
@@ -311,26 +317,25 @@
   <section id="together-page" class="page">
     <div class="pagehead"><h2>با هم، همین لحظه</h2></div>
     <p class="tt-sub">هر کاری که بخوایم، دقیقاً هم‌زمان و کنار هم</p>
-    <div class="tw-link" aria-hidden="true">
-      <svg viewBox="0 0 320 40" preserveAspectRatio="xMidYMid meet">
-        <defs><linearGradient id="twLg" x1="0" x2="1"><stop offset="0" stop-color="#FFB4CF"/><stop offset="1" stop-color="#A8BEFF"/></linearGradient></defs>
-        <path id="twPath" d="M30 20 H290" class="tw-line"/>
-        <circle cx="30" cy="20" r="7" class="tw-orb o1"/><circle cx="290" cy="20" r="7" class="tw-orb o2"/>
-        <circle r="2.5" class="tw-dot"><animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear"><mpath href="#twPath"/></animateMotion></circle>
-      </svg>
+    <div class="tw-pair" id="tw-pair">
+      <span class="tw-av me" aria-hidden="true"><b id="tw-me">؟</b></span>
+      <span class="tw-thread" aria-hidden="true"><i></i></span>
+      <span class="tw-av them" aria-hidden="true"><b id="tw-them">؟</b></span>
     </div>
+    <p class="tw-state" id="tw-state" role="status"></p>
     <div class="tw-cards">
       <button class="tt-card tw-film" data-go="watch-page" type="button">
         <span class="tw-art" aria-hidden="true">
           <svg viewBox="0 0 220 100">
             <rect class="tw-screen" x="66" y="10" width="88" height="52" rx="9"/>
             <path class="tw-play" d="M104 25 L104 47 L123 36 Z"/>
+            <path class="tw-bar" d="M66 71H154"/><circle class="tw-s s1" cx="66" cy="71" r="3.6"/><circle class="tw-s s2" cx="66" cy="71" r="3.6"/>
             <circle class="tw-head" cx="88" cy="92" r="12"/><circle class="tw-head" cx="132" cy="92" r="12"/>
           </svg>
         </span>
         <span class="tw-row">
           <span class="tw-txt"><b>فیلم دیدن</b><small>یه لینک بذاریم و با هم تماشا کنیم</small></span>
-          <span class="tw-go"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span>
+          <span class="tw-go"><em>شروع</em><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span>
         </span>
       </button>
       <button class="tt-card tw-music" data-go="music-page" type="button">
@@ -341,11 +346,10 @@
         </span>
         <span class="tw-row">
           <span class="tw-txt"><b>موزیک گوش دادن</b><small>یه آهنگ پخش کنیم و با هم گوش بدیم</small></span>
-          <span class="tw-go"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span>
+          <span class="tw-go"><em>شروع</em><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span>
         </span>
       </button>
     </div>
-    <p class="tw-tip">هر دو نفر باید داخل برنامه باشید تا پخش دقیقاً هم‌زمان بشه</p>
   </section>
   <section id="music-page" class="page">
     <div class="pagehead"><h2>گوش دادن هم‌زمان</h2><button class="ibtn" data-go="together-page" type="button" aria-label="بازگشت"><svg class="ic"><use href="#i-back"/></svg></button></div>
@@ -440,11 +444,11 @@
 
 <nav class="nav" aria-label="ناوبری اصلی">
   <i class="nav-bubble" aria-hidden="true"></i>
-  <button class="nav-item active" data-page="home-page" type="button" aria-label="خانه"><svg aria-hidden="true"><use href="#i-home"/></svg><span>خانه</span></button>
-  <button class="nav-item" data-page="archive-page" type="button" aria-label="خاطرات"><svg aria-hidden="true"><use href="#i-box"/></svg><span>خاطرات</span></button>
-  <button class="nav-item" data-page="add-page" type="button" aria-label="خاطرهٔ جدید"><svg aria-hidden="true"><use href="#i-plus"/></svg><span>ثبت</span></button>
-  <button class="nav-item" data-page="letters-page" type="button" aria-label="نامه‌ها"><svg aria-hidden="true"><use href="#i-mail"/></svg><span>نامه‌ها</span></button>
-  <button class="nav-item" data-page="favorites-page" type="button" aria-label="علاقه‌مندی"><svg aria-hidden="true"><use href="#i-heart"/></svg><span>علاقه‌مندی</span></button>
+  <button class="nav-item active" data-page="home-page" type="button" aria-label="خانه"><svg aria-hidden="true"><use href="#n-home"/></svg><span>خانه</span></button>
+  <button class="nav-item" data-page="archive-page" type="button" aria-label="خاطرات"><svg aria-hidden="true"><use href="#n-album"/></svg><span>خاطرات</span></button>
+  <button class="nav-item" data-page="add-page" type="button" aria-label="خاطرهٔ جدید"><svg aria-hidden="true"><use href="#n-add"/></svg><span>ثبت</span></button>
+  <button class="nav-item" data-page="letters-page" type="button" aria-label="نامه‌ها"><svg aria-hidden="true"><use href="#n-letter"/></svg><span>نامه‌ها</span></button>
+  <button class="nav-item" data-page="favorites-page" type="button" aria-label="علاقه‌مندی"><svg aria-hidden="true"><use href="#n-heart"/></svg><span>علاقه‌مندی</span></button>
 </nav>
 
 <div id="drawer" aria-hidden="true">
