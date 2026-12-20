@@ -770,6 +770,24 @@ document.getElementById("menu-btn").addEventListener("click", () => {
   buzz(10);
 });
 document.querySelector("#drawer .scrim").addEventListener("click", () => setMenu(false));
+(function () {
+  const sh = document.querySelector("#drawer .sheet");
+  let y0 = null;
+  sh.addEventListener("touchstart", (e) => { y0 = sh.scrollTop > 0 ? null : e.touches[0].clientY; }, { passive: true });
+  sh.addEventListener("touchmove", (e) => {
+    if (y0 === null) return;
+    const d = e.touches[0].clientY - y0;
+    if (d > 0) { sh.style.transition = "none"; sh.style.transform = "translateY(" + d * 0.6 + "px)"; }
+  }, { passive: true });
+  sh.addEventListener("touchend", (e) => {
+    if (y0 === null) return;
+    const d = e.changedTouches[0].clientY - y0;
+    y0 = null;
+    sh.style.transition = "";
+    sh.style.transform = "";
+    if (d > 70) setMenu(false);
+  }, { passive: true });
+})();
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
 function applyTheme(t) {
   try { localStorage.setItem("theme", t); } catch (e) {}

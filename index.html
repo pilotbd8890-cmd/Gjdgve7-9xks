@@ -93,12 +93,21 @@
         <i aria-hidden="true"></i>
         <div><b id="media-count">۰</b><span>نامه</span></div>
       </div>
+      <div class="hm-cta"><button class="hm-btn pri" data-go="add-page" type="button"><svg class="ic"><use href="#i-plus"/></svg>ثبت خاطره</button><button class="hm-btn" data-go="write-letter-page" type="button"><svg class="ic"><use href="#i-pen"/></svg>نوشتن نامه</button></div>
     </div>
-    <div class="block"><p class="label">تازه‌ترین</p><div id="latest-memory"></div></div>
-    <div class="block"><p class="label">ما</p><div id="dates-card"></div></div>
-    <div class="block"><p class="label">همراهِ من</p><div id="partner-card"></div></div>
-    <div class="block"><p class="label">فیلم‌ها</p><button class="mv-home" data-go="movies-page" type="button"><b id="mvh-text">پلی‌لیست فیلم‌های ما</b><i class="mvh-bar"><u id="mvh-fill"></u></i></button></div>
-    <div class="block"><div class="head"><p class="label">علاقه‌مندی‌ها</p><button class="link" data-go="favorites-page" type="button">همه</button></div><div id="favorites-grid" class="rail"></div></div>
+    <div class="block"><div class="sec-h"><span class="sec-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><h2>تازه‌ترین</h2></div><div id="latest-memory"></div></div>
+    <div class="block"><div class="sec-h"><span class="sec-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10.5h16"/></svg></span><h2>روزهای ما</h2></div><div id="dates-card"></div></div>
+    <div class="block"><div class="sec-h"><span class="sec-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg></span><h2>همراهِ من</h2></div><div id="partner-card"></div></div>
+    <div class="block"><div class="sec-h"><span class="sec-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M10 9.2v5.6l4.6-2.8z"/></svg></span><h2>فیلم‌ها</h2></div><button class="mv-home" data-go="movies-page" type="button"><b id="mvh-text">پلی‌لیست فیلم‌های ما</b><i class="mvh-bar"><u id="mvh-fill"></u></i></button></div>
+    <div class="block"><div class="sec-h"><span class="sec-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20.2s-7.2-4.5-7.2-9.9A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 7.2 2.7c0 5.4-7.2 9.9-7.2 9.9z"/></svg></span><h2>علاقه‌مندی‌ها</h2><button class="link" data-go="favorites-page" type="button">همه ‹</button></div><div id="favorites-grid" class="rail"></div></div>
+    <footer class="hm-foot">
+      <div class="hf-brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20.2s-7.2-4.5-7.2-9.9A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 7.2 2.7c0 5.4-7.2 9.9-7.2 9.9z"/></svg></span><div><b class="brand-name">آرشیو خاطرات</b><small>خاطراتی که برایمان می‌ماند</small></div></div>
+      <p class="hf-about">آرشیو خصوصی دونفره؛ جایی برای نگه داشتن خاطره‌ها، نامه‌ها و فیلم‌هایی که با هم دیدیم.</p>
+      <a class="hf-tg" href="https://t.me/+8DdBUY7DwPlhNjI0" target="_blank" rel="noopener noreferrer"><span class="hf-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></span><span class="hf-t"><b>کانال تلگرام</b><small>به کانال ما بپیوند</small></span><svg class="hf-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+      <p class="hf-title">دسترسی سریع</p>
+      <div class="hf-links"><button type="button" data-go="home-page">خانه</button><button type="button" data-go="archive-page">خاطرات</button><button type="button" data-go="letters-page">نامه‌ها</button><button type="button" data-go="movies-page">فیلم‌ها</button><button type="button" data-go="together-page">با هم</button></div>
+      <p class="hf-end">ساخته‌شده با ♡ برای خاطرات ما</p>
+    </footer>
   </section>
 
   <section id="archive-page" class="page">
@@ -482,14 +491,16 @@
 
 <div id="drawer" aria-hidden="true">
   <div class="scrim"></div>
-  <aside class="sheet">
-    <div class="sheet-who"><span class="av">؟</span><div><b id="user-name2"></b><small id="account-info2"></small></div></div>
-    <button class="sheet-item" data-go="profile-page" type="button"><svg class="ic"><use href="#i-user"/></svg>پروفایل من</button>
-    <button class="sheet-item" data-go="backup-page" type="button"><svg class="ic"><use href="#i-save"/></svg>پشتیبان‌گیری</button>
-    <button class="sheet-item" data-go="ideas-page" type="button"><svg class="ic"><use href="#i-bulb"/></svg>صندوق پیشنهادات</button>
-    <button class="sheet-item" data-go="movies-page" type="button"><svg class="ic"><use href="#i-film"/></svg>پلی‌لیست فیلم‌ها</button>
-    <button class="sheet-item" data-go="together-page" type="button"><svg class="ic"><use href="#i-duo"/></svg>با هم، همین لحظه</button>
-  <button id="logout-btn" class="sheet-item danger" type="button"><svg class="ic"><use href="#i-out"/></svg>خروج از حساب</button>
+  <aside class="sheet" aria-label="منو">
+    <i class="mn-grab" aria-hidden="true"></i>
+    <button class="mn-who" data-go="profile-page" type="button" style="--i:0"><span class="av">؟</span><span class="mn-wt"><b id="user-name2"></b><small id="account-info2"></small></span><svg class="mn-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <div class="mn-grid">
+      <button class="mn-tile tall" style="--i:1;--tc:255,180,207" data-go="movies-page" type="button"><span class="mn-ic"><svg class="ic"><use href="#i-film"/></svg></span><span class="mn-tx"><b>پلی‌لیست فیلم‌ها</b><small>شب‌های فیلمِ ما</small></span></button>
+      <button class="mn-tile" style="--i:2;--tc:168,190,255" data-go="together-page" type="button"><span class="mn-ic"><svg class="ic"><use href="#i-duo"/></svg></span><span class="mn-tx"><b>با هم</b></span></button>
+      <button class="mn-tile" style="--i:3;--tc:168,230,207" data-go="backup-page" type="button"><span class="mn-ic"><svg class="ic"><use href="#i-save"/></svg></span><span class="mn-tx"><b>پشتیبان‌گیری</b></span></button>
+      <button class="mn-tile wide" style="--i:4;--tc:255,214,150" data-go="ideas-page" type="button"><span class="mn-ic"><svg class="ic"><use href="#i-bulb"/></svg></span><span class="mn-tx"><b>صندوق پیشنهادات</b></span></button>
+    </div>
+    <button id="logout-btn" class="mn-out" type="button" style="--i:5"><svg class="ic"><use href="#i-out"/></svg>خروج از حساب</button>
   </aside>
 </div>
 
